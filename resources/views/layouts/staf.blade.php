@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', 'Dashboard') - Kedai Kopi Senja</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-stone-100 min-h-screen">
+
+    <div class="min-h-screen flex flex-col">
+
+        <!-- Header -->
+        <header class="bg-amber-950 text-white px-6 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold">☕ Kedai Kopi Senja</h1>
+                <p class="text-xs text-amber-200">Sistem Manajemen Kedai Kopi</p>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <p class="font-semibold">{{ auth()->user()->nama ?? auth()->user()->name }}</p>
+                    <p class="text-xs text-amber-200">
+                        {{ auth()->user()->role }}
+                    </p>
+                </div>
+
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                        class="bg-amber-800 hover:bg-amber-700 px-4 py-2 rounded-lg text-sm">
+                        Logout
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <div class="flex flex-1">
+
+            <!-- Sidebar -->
+            <aside class="w-64 bg-white border-r border-stone-200 p-5">
+                <p class="text-xs font-bold text-stone-400 uppercase mb-4">
+                    Navigasi
+                </p>
+
+                <nav class="space-y-2">
+
+                    @if(auth()->user()->role === 'Manajer')
+                        <a href="{{ route('manajer.bahan.index') }}"
+                           class="block p-3 rounded-lg hover:bg-amber-50">
+                            Kelola Bahan
+                        </a>
+
+                        <a href="{{ route('manajer.menu.index') }}"
+                           class="block p-3 rounded-lg hover:bg-amber-50">
+                            Kelola Menu
+                        </a>
+
+                        <a href="{{ route('manajer.resep.index') }}"
+                           class="block p-3 rounded-lg hover:bg-amber-50">
+                            Kelola Resep
+                        </a>
+
+                        <a href="{{ route('manajer.stok-masuk.index') }}"
+                           class="block p-3 rounded-lg hover:bg-amber-50">
+                            Stok Masuk
+                        </a>
+
+                        <a href="{{ route('manajer.laporan.penjualan') }}"
+                           class="block p-3 rounded-lg hover:bg-amber-50">
+                            Laporan Penjualan
+                        </a>
+
+                    @elseif(auth()->user()->role === 'Kasir')
+                        <a href="{{ route('kasir.pesanan.index') }}"
+                           class="block p-3 rounded-lg hover:bg-amber-50">
+                            Daftar Pesanan
+                        </a>
+
+                        <a href="{{ route('kasir.pesanan.create') }}"
+                           class="block p-3 rounded-lg hover:bg-amber-50">
+                            Buat Pesanan
+                        </a>
+
+                        <a href="{{ route('kasir.menu.index') }}"
+                           class="block p-3 rounded-lg hover:bg-amber-50">
+                            Daftar Menu
+                        </a>
+
+                        <a href="{{ route('kasir.reset-password') }}"
+                           class="block p-3 rounded-lg hover:bg-amber-50">
+                            Reset Password
+                        </a>
+                    @endif
+
+                </nav>
+            </aside>
+
+            <!-- Konten -->
+            <main class="flex-1 p-8">
+
+                @if(session('success'))
+                    <div class="bg-green-100 text-green-800 p-3 rounded-lg mb-5">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                @if(session('warning'))
+                    <div class="bg-yellow-100 text-yellow-800 p-3 rounded-lg mb-5">
+                        {{ session('warning') }}
+                    </div>
+                @endif
+
+                @if($errors->any())
+                    <div class="bg-red-100 text-red-800 p-3 rounded-lg mb-5">
+                        <ul class="list-disc list-inside">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                @yield('content')
+
+            </main>
+        </div>
+    </div>
+
+</body>
+</html>

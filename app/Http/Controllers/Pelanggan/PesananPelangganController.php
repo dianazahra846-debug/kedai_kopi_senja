@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Http\Controllers\Pelanggan;
+
+use App\Http\Controllers\Controller;
+use App\Models\Menu;
+use App\Models\Pesanan;
+use App\Services\PesananService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class PesananPelangganController extends Controller
+{
+    public function menu()
+    {
+        $menus = Menu::with('reseps.bahan')->where ('is_aktif', true)->orderBy('nama_menu')->get();
+        return view('pelanggan.menu', compact('menus'));
+    }
+
+    public function store(Request $request, PesananService $pesananService)
+    {
+        $request->validate([
+            'no_meja' => 'required|integer|min:1|max:10',
+            'metode_bayar' => 'required|in:Tunai,QRIS',
+            'items' => 'required|array|min:1',
+        ]);
+
+        $pesanan = $pesananService->buatPesanan(
+            Auth::user(),
+            (int) $request->no_meja,
+            $request->metode_bayar,
+            $request->items
+        );
+        
+        return redirect()->route('pelanggan.pesanan.show', $pesanan->id_pesanan)
+        ->with('success', 'Pesanan berhasil dibuat!');
+    }
+
+    public function index()
+    {
+        //Hanya menampilkan pesanan milik pelanggan yang sedang login (Wireframe P12)
+        $pesanans = Pesanan::where('id_user', Auth::id())
+        ->orderByDesc('id_pesanan')
+        ->get();
+
+        return view ('pelanggan.pesanan.index', compact ('pesanans'));
+    }
+
+    public function show($id) 
+    {
+
+    //Pastikan pelanggan tidak bisa membuka struk milik orang lain (Wireframe P14)
+    $pesanan = Pesanan::with('detailPesanans.menu')
+    ->where('id_user', Auth::id())
+    ->findOrFail($id);
+
+    return view('pelanggan.pesanan.show', compact ('pesanan'));
+    }
+}

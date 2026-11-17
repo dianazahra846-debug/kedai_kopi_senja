@@ -1,0 +1,130 @@
+
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Kasir\PesananKasirController;
+use App\Http\Controllers\Kasir\ResetPasswordController;
+use App\Http\Controllers\Manajer\BahanController;
+use App\Http\Controllers\Manajer\LaporanController;
+use App\Http\Controllers\Manajer\MenuController;
+use App\Http\Controllers\Manajer\ResepController;
+use App\Http\Controllers\Manajer\StokMasukController;
+use App\Http\Controllers\Pelanggan\PesananPelangganController;
+use Illuminate\Support\Facades\Route;
+
+// HALAMAN AWAL WEBSITE
+Route::get('/', fn() => redirect()->route('login'));
+
+// AUTHENTIKASI
+Route::middleware('guest')->group(function () {
+
+    // Login Staf
+    Route::get('/login', [AuthController::class, 'showLoginStaf'])
+        ->name('login');
+
+    Route::post('/login', [AuthController::class, 'loginStaf'])
+        ->name('login.post');
+
+    // Login dan Register Pelanggan (untuk integrasi APK)
+    Route::get('/pelanggan/login', [AuthController::class, 'showLoginPelanggan'])
+        ->name('pelanggan.login');
+
+    Route::post('/pelanggan/login', [AuthController::class, 'loginPelanggan'])
+        ->name('pelanggan.login.post');
+
+    Route::get('/pelanggan/register', [AuthController::class, 'showRegisterPelanggan'])
+        ->name('pelanggan.register');
+
+    Route::post('/pelanggan/register', [AuthController::class, 'registerPelanggan'])
+        ->name('pelanggan.register.post');
+});
+
+// LOGOUT
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+// GANTI PASSWORD STAF
+Route::middleware(['auth', 'role:Kasir,Manajer'])->group(function () {
+    Route::view('/akun/password', 'akun.ganti-password')
+        ->name('akun.password');
+
+    Route::post('/akun/password', [AuthController::class, 'updatePassword'])
+        ->name('akun.password.update');
+});
+
+// AREA MANAJER
+Route::middleware(['auth', 'role:Manajer'])
+    ->prefix('manajer')
+    ->name('manajer.')
+    ->group(function () {
+
+        // Bahan dan Supplier
+        Route::get('/bahan', [BahanController::class, 'index'])->name('bahan.index');
+        Route::post('/bahan', [BahanController::class, 'store'])->name('bahan.store');
+        Route::put('/bahan/{id}', [BahanController::class, 'update'])->name('bahan.update');
+
+        Route::get('/harga-bahan', [BahanController::class, 'hargaSupplier'])->name('harga-bahan');
+        Route::post('/harga-bahan/sinkron', [BahanController::class, 'sinkronHarga'])->name('harga-bahan.sinkron');
+
+        // Menu
+        Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
+        Route::post('/menu', [MenuController::class, 'store'])->name('menu.store');
+        Route::put('/menu/{id}', [MenuController::class, 'update'])->name('menu.update');
+        Route::patch('/menu/{id}/toggle', [MenuController::class, 'toggleStatus'])->name('menu.toggle');
+
+        // Resep
+        Route::get('/resep', [ResepController::class, 'index'])->name('resep.index');
+        Route::post('/resep', [ResepController::class, 'store'])->name('resep.store');
+        Route::put('/resep/{id}', [ResepController::class, 'update'])->name('resep.update');
+        Route::delete('/resep/{id}', [ResepController::class, 'destroy'])->name('resep.destroy');
+
+        // Stok Masuk
+        Route::get('/stok-masuk', [StokMasukController::class, 'index'])->name('stok-masuk.index');
+        Route::post('/stok-masuk', [StokMasukController::class, 'store'])->name('stok-masuk.store');
+
+        // Laporan
+        Route::get('/laporan/penjualan', [LaporanController::class, 'penjualan'])->name('laporan.penjualan');
+        Route::get('/laporan/bahan-menipis', [LaporanController::class, 'bahanMenipis'])->name('laporan.bahan-menipis');
+        Route::get('/laporan/margin', [LaporanController::class, 'margin'])->name('laporan.margin');
+    });
+
+// AREA KASIR
+Route::middleware(['auth', 'role:Kasir'])
+    ->prefix('kasir')
+    ->name('kasir.')
+    ->group(function () {
+
+        Route::get('/pesanan/baru', [PesananKasirController::class, 'create'])->name('pesanan.create');
+        Route::post('/pesanan/baru', [PesananKasirController::class, 'store'])->name('pesanan.store');
+        Route::get('/pesanan', [PesananKasirController::class, 'index'])->name('pesanan.index');
+        Route::get('/pesanan/{id}/edit', [PesananKasirController::class, 'edit'])->name('pesanan.edit');
+        Route::put('/pesanan/{id}', [PesananKasirController::class, 'update'])->name('pesanan.update');
+        Route::get('/pesanan/{id}', [PesananKasirController::class, 'show'])->name('pesanan.show');
+
+        Route::patch('/pesanan/{id}/status', [PesananKasirController::class, 'ubahStatus'])->name('pesanan.ubah-status');
+        Route::patch('/pesanan/{id}/batalkan', [PesananKasirController::class, 'batalkan'])->name('pesanan.batalkan');
+
+        Route::get('/menu', [PesananKasirController::class, 'daftarMenu'])->name('menu.index');
+
+        // Reset Password Pelanggan
+        Route::get('/reset-password', [ResetPasswordController::class, 'index'])->name('reset-password');
+        Route::post('/reset-password/{id}', [ResetPasswordController::class, 'reset'])->name('reset-password.proses');
+    });
+
+// AREA PELANGGAN (INTEGRASI APK)
+Route::middleware(['auth', 'role:Pelanggan', 'wajib.ganti.password'])
+    ->prefix('pelanggan')
+    ->name('pelanggan.')
+    ->group(function () {
+
+        Route::view('/ganti-password', 'pelanggan.ganti-password')->name('ganti-password');
+        Route::post('/ganti-password', [AuthController::class, 'updatePassword'])->name('ganti-password.update');
+
+        Route::view('/akun', 'pelanggan.akun')->name('akun');
+
+        Route::get('/menu', [PesananPelangganController::class, 'menu'])->name('menu');
+        Route::post('/pesanan', [PesananPelangganController::class, 'store'])->name('pesanan.store');
+        Route::get('/pesanan', [PesananPelangganController::class, 'index'])->name('pesanan.index');
+        Route::get('/pesanan/{id}', [PesananPelangganController::class, 'show'])->name('pesanan.show');
+    });
