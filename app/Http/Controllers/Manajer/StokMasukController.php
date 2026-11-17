@@ -37,9 +37,7 @@ class StokMasukController extends Controller
                 'tanggal' => $request->tanggal,
                 'jumlah' => $request->jumlah,
                 'harga_satuan_beli' => $hargaSatuanBeli,
-                'total_pengeluaran' => $hargaSatuanBeli === null
-                    ? 0
-                    : round($hargaSatuanBeli * (float) $request->jumlah, 2),
+                'total_pengeluaran' => round($hargaSatuanBeli * (float) $request->jumlah, 2),
                 'catatan' => $request->catatan,
             ]);
 

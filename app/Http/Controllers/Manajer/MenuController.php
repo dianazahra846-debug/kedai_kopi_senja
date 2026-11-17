@@ -10,7 +10,7 @@ class MenuController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Menu::withCount('reseps');
+        $query = Menu::with(['reseps.bahan'])->withCount('reseps');
         if ($request->filled('cari')) {
             $query->where('nama_menu', 'like', '%' . $request->cari . '%');
         }

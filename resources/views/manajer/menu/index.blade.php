@@ -39,16 +39,18 @@
                 <thead class="bg-stone-50 text-stone-600">
                     <tr>
                         <th class="p-4">Menu</th><th class="p-4">Kategori</th><th class="p-4">Harga</th>
-                        <th class="p-4">Resep</th><th class="p-4">Status</th><th class="p-4">Aksi</th>
+                        <th class="p-4">Resep</th><th class="p-4">Ketersediaan</th><th class="p-4">Status</th><th class="p-4">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
                     @forelse($menus as $menu)
+                        @php($ketersediaan = $menu->cekKetersediaan())
                         <tr>
                             <td class="p-4 font-semibold">{{ $menu->nama_menu }}</td>
                             <td class="p-4">{{ $menu->kategori }}</td>
                             <td class="p-4">Rp {{ number_format((float) $menu->harga_jual, 0, ',', '.') }}</td>
                             <td class="p-4">{{ $menu->reseps_count }} bahan</td>
+                            <td class="p-4">{{ $ketersediaan['status_label'] }}</td>
                             <td class="p-4">{{ $menu->is_aktif ? 'Aktif' : 'Nonaktif' }}</td>
                             <td class="p-4">
                                 <details>
@@ -81,7 +83,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="p-8 text-center text-stone-500">Belum ada menu.</td></tr>
+                        <tr><td colspan="7" class="p-8 text-center text-stone-500">Belum ada menu.</td></tr>
                     @endforelse
                 </tbody>
             </table>
