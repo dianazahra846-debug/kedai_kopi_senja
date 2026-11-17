@@ -235,6 +235,39 @@ class ExampleTest extends TestCase
         $this->assertEquals($updatedAt, $bahan->fresh()->harga_diperbarui_pada);
     }
 
+    public function test_supplier_server_error_falls_back_to_the_last_price_and_shows_its_date(): void
+    {
+        $manager = User::create([
+            'nama' => 'Manajer Supplier Offline',
+            'username' => 'manajer-supplier-offline',
+            'password' => 'password123',
+            'role' => 'Manajer',
+        ]);
+        $updatedAt = now()->subDays(2)->startOfSecond();
+        $bahan = Bahan::create([
+            'nama_bahan' => 'Gula Supplier',
+            'satuan_dasar' => 'g',
+            'stok' => 100,
+            'batas_minimum' => 10,
+            'harga_per_satuan' => 25,
+            'harga_diperbarui_pada' => $updatedAt,
+        ]);
+        config([
+            'services.supplier.url' => 'https://supplier.test/prices',
+            'services.supplier.key' => 'supplier-secret',
+        ]);
+        Http::fake(['https://supplier.test/prices' => Http::response([], 503)]);
+
+        $this->actingAs($manager)
+            ->post(route('manajer.harga-bahan.sinkron'))
+            ->assertRedirect()
+            ->assertSessionHas('warning');
+
+        $this->assertStringContainsString($updatedAt->format('d M Y, H:i'), session('warning'));
+        $this->assertSame(25.0, (float) $bahan->fresh()->harga_per_satuan);
+        $this->assertEquals($updatedAt, $bahan->fresh()->harga_diperbarui_pada);
+    }
+
     public function test_supplier_sync_sends_api_key_and_saves_matching_prices_and_update_time(): void
     {
         $manager = User::create([
