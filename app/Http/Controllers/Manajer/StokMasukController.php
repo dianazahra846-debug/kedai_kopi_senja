@@ -25,14 +25,22 @@ class StokMasukController extends Controller
             'tanggal' => 'required|date',
             'id_bahan' => 'required|exists:bahans,id_bahan',
             'jumlah' => 'required|numeric|min:0.01',
+            'harga_satuan_beli' => 'required|numeric|min:0',
+            'catatan' => 'nullable|string|max:500',
         ]);
 
         DB::transaction(function () use ($request) {
+            $hargaSatuanBeli = (float) $request->harga_satuan_beli;
             StokMasuk::create([
                 'id_bahan' => $request->id_bahan,
                 'id_user' => Auth::id(),
                 'tanggal' => $request->tanggal,
                 'jumlah' => $request->jumlah,
+                'harga_satuan_beli' => $hargaSatuanBeli,
+                'total_pengeluaran' => $hargaSatuanBeli === null
+                    ? 0
+                    : round($hargaSatuanBeli * (float) $request->jumlah, 2),
+                'catatan' => $request->catatan,
             ]);
 
             // Tambahkan stok bahan
@@ -40,6 +48,6 @@ class StokMasukController extends Controller
             $bahan->increment('stok', $request->jumlah);
         });
 
-        return back()->with('success', 'Stok masuk berhasil dicatat dan stok bahan bertambah.');
+        return back()->with('success', 'Pembelian berhasil dicatat dan stok bahan bertambah.');
     }
 }

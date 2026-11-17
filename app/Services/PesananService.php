@@ -300,8 +300,8 @@ class PesananService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if (! in_array($pesananTerkunci->status, ['Baru', 'Diproses'], true)) {
-                throw new Exception('Hanya pesanan Baru atau Diproses yang dapat dibatalkan.');
+            if ($pesananTerkunci->status !== 'Baru') {
+                throw new Exception('Pesanan hanya dapat dibatalkan saat berstatus Baru.');
             }
 
             $this->kembalikanStok($this->getKebutuhanStok($pesananTerkunci, true));

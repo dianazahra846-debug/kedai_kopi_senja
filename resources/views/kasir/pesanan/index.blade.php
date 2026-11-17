@@ -175,7 +175,7 @@
                                     </form>
                                 @endif
 
-                                @if(in_array($pesanan->status, ['Baru', 'Diproses'], true))
+                                @if($pesanan->status === 'Baru')
                                     <form action="{{ route('kasir.pesanan.batalkan', $pesanan->id_pesanan) }}"
                                           method="POST"
                                           onsubmit="return confirm('Hapus pesanan ini dari pesanan aktif? Pesanan akan ditandai Dibatalkan, stok dikembalikan, dan riwayat/struk tetap tersimpan.')">

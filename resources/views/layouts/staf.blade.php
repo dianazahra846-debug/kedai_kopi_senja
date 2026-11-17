@@ -46,6 +46,10 @@
                 </p>
 
                 <nav class="space-y-2">
+                    <a href="{{ route('akun.password') }}"
+                       class="block p-3 rounded-lg hover:bg-amber-50">
+                        Ganti Password
+                    </a>
 
                     @if(auth()->user()->role === 'Manajer')
                         <a href="{{ route('manajer.bahan.index') }}"
@@ -65,12 +69,27 @@
 
                         <a href="{{ route('manajer.stok-masuk.index') }}"
                            class="block p-3 rounded-lg hover:bg-amber-50">
-                            Stok Masuk
+                            Stok Masuk & Pembelian
+                        </a>
+
+                        <a href="{{ route('manajer.harga-bahan') }}"
+                           class="block p-3 rounded-lg hover:bg-amber-50">
+                            Harga Bahan Supplier
                         </a>
 
                         <a href="{{ route('manajer.laporan.penjualan') }}"
                            class="block p-3 rounded-lg hover:bg-amber-50">
                             Laporan Penjualan
+                        </a>
+
+                        <a href="{{ route('manajer.laporan.bahan-menipis') }}"
+                           class="block p-3 rounded-lg hover:bg-amber-50">
+                            Laporan Bahan Menipis
+                        </a>
+
+                        <a href="{{ route('manajer.laporan.margin') }}"
+                           class="block p-3 rounded-lg hover:bg-amber-50">
+                            Laporan Margin
                         </a>
 
                     @elseif(auth()->user()->role === 'Kasir')

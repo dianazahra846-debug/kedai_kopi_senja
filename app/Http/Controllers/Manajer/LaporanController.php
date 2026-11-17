@@ -13,6 +13,10 @@ class LaporanController extends Controller
     // Laporan 1: Penjualan per Menu (Wireframe M09)
     public function penjualan(Request $request)
     {
+        $request->validate([
+            'dari' => 'nullable|date',
+            'sampai' => 'nullable|date|after_or_equal:dari',
+        ]);
         $dari = $request->get('dari', now()->startOfMonth()->toDateString());
         $sampai = $request->get('sampai', now()->toDateString());
 

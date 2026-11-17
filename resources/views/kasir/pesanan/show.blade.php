@@ -238,7 +238,7 @@
 
             @endif
 
-            @if(in_array($pesanan->status, ['Baru', 'Diproses'], true))
+            @if($pesanan->status === 'Baru')
                 <form action="{{ route('kasir.pesanan.batalkan', $pesanan->id_pesanan) }}"
                       method="POST"
                       class="mt-3"

@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="900" viewBox="0 0 1050 900" role="img" aria-labelledby="title description">
+  <title id="title">ERD Kedai Kopi Senja</title>
+  <desc id="description">Diagram relasi pengguna, menu, bahan, resep, stok masuk, pesanan, detail pesanan, dan snapshot bahan transaksi.</desc>
+  <defs>
+    <style>
+      .bg { fill: #fafaf9; }
+      .entity { fill: #fff; stroke: #78350f; stroke-width: 2; rx: 12; }
+      .head { fill: #78350f; }
+      .title { fill: #fff; font: bold 16px Arial, sans-serif; }
+      .field { fill: #292524; font: 13px Arial, sans-serif; }
+      .edge { fill: none; stroke: #57534e; stroke-width: 2; }
+      .label { fill: #44403c; font: 12px Arial, sans-serif; }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#57534e"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="1050" height="900"/>
+
+  <g class="edge">
+    <path d="M625 90 H760" marker-end="url(#arrow)"/>
+    <path d="M30 220 H15 V755 H30" marker-end="url(#arrow)"/>
+    <path d="M265 180 H700 V390 H760" marker-end="url(#arrow)"/>
+    <path d="M760 140 H690 V405 H625" marker-end="url(#arrow)"/>
+    <path d="M885 220 V620 H520 V680" marker-end="url(#arrow)"/>
+    <path d="M265 405 H390" marker-end="url(#arrow)"/>
+    <path d="M265 490 H720 V420 H760" marker-end="url(#arrow)"/>
+    <path d="M265 475 H285 V650 H740 V755 H760" marker-end="url(#arrow)"/>
+    <path d="M625 755 H760" marker-end="url(#arrow)"/>
+  </g>
+  <g class="label">
+    <text x="650" y="82">kategori menu 1 : 0..*</text>
+    <text x="18" y="635" transform="rotate(-90 18 635)">kasir/pelanggan 1 : 0..*</text>
+    <text x="480" y="171">manajer 1 : 0..*</text>
+    <text x="895" y="430">menu 1 : 0..*</text>
+    <text x="280" y="395">bahan 1 : 0..*</text>
+    <text x="650" y="485">bahan 1 : 0..*</text>
+    <text x="490" y="742">pesanan 1 : 1..*</text>
+    <text x="650" y="745">detail 1 : 0..*</text>
+  </g>
+
+  <g transform="translate(30 50)">
+    <rect class="entity" width="235" height="170"/>
+    <path class="head" d="M12 0 H223 Q235 0 235 12 V38 H0 V12 Q0 0 12 0"/>
+    <text class="title" x="14" y="25">users</text>
+    <text class="field" x="14" y="62">PK id_user</text>
+    <text class="field" x="14" y="84">username, no_hp</text>
+    <text class="field" x="14" y="106">nama, password</text>
+    <text class="field" x="14" y="128">role, wajib_ganti_password</text>
+  </g>
+  <g transform="translate(390 50)">
+    <rect class="entity" width="235" height="120"/>
+    <path class="head" d="M12 0 H223 Q235 0 235 12 V38 H0 V12 Q0 0 12 0"/>
+    <text class="title" x="14" y="25">kategori_menus</text>
+    <text class="field" x="14" y="66">PK kode_kategori</text>
+    <text class="field" x="14" y="90">nama_kategori</text>
+  </g>
+  <g transform="translate(760 50)">
+    <rect class="entity" width="255" height="170"/>
+    <path class="head" d="M12 0 H243 Q255 0 255 12 V38 H0 V12 Q0 0 12 0"/>
+    <text class="title" x="14" y="25">menus</text>
+    <text class="field" x="14" y="62">PK id_menu, kode_menu</text>
+    <text class="field" x="14" y="84">FK kode_kategori</text>
+    <text class="field" x="14" y="106">nama_menu, kategori</text>
+    <text class="field" x="14" y="128">harga_jual, is_aktif</text>
+  </g>
+  <g transform="translate(30 330)">
+    <rect class="entity" width="235" height="170"/>
+    <path class="head" d="M12 0 H223 Q235 0 235 12 V38 H0 V12 Q0 0 12 0"/>
+    <text class="title" x="14" y="25">bahans</text>
+    <text class="field" x="14" y="62">PK id_bahan, kode_bahan</text>
+    <text class="field" x="14" y="84">nama_bahan (unik)</text>
+    <text class="field" x="14" y="106">satuan_dasar, stok</text>
+    <text class="field" x="14" y="128">batas_minimum, harga_per_satuan</text>
+    <text class="field" x="14" y="150">harga_diperbarui_pada</text>
+  </g>
+  <g transform="translate(390 330)">
+    <rect class="entity" width="235" height="150"/>
+    <path class="head" d="M12 0 H223 Q235 0 235 12 V38 H0 V12 Q0 0 12 0"/>
+    <text class="title" x="14" y="25">reseps</text>
+    <text class="field" x="14" y="66">PK id_resep</text>
+    <text class="field" x="14" y="90">FK id_menu, FK id_bahan</text>
+    <text class="field" x="14" y="114">takaran</text>
+    <text class="field" x="14" y="136">unik (id_menu, id_bahan)</text>
+  </g>
+  <g transform="translate(760 330)">
+    <rect class="entity" width="255" height="190"/>
+    <path class="head" d="M12 0 H243 Q255 0 255 12 V38 H0 V12 Q0 0 12 0"/>
+    <text class="title" x="14" y="25">stok_masuks</text>
+    <text class="field" x="14" y="62">PK id_stok_masuk</text>
+    <text class="field" x="14" y="84">FK id_bahan, FK id_user</text>
+    <text class="field" x="14" y="106">tanggal, jumlah</text>
+    <text class="field" x="14" y="128">harga_satuan_beli</text>
+    <text class="field" x="14" y="150">total_pengeluaran, catatan</text>
+  </g>
+  <g transform="translate(30 680)">
+    <rect class="entity" width="235" height="155"/>
+    <path class="head" d="M12 0 H223 Q235 0 235 12 V38 H0 V12 Q0 0 12 0"/>
+    <text class="title" x="14" y="25">pesanans</text>
+    <text class="field" x="14" y="62">PK id_pesanan, FK id_user</text>
+    <text class="field" x="14" y="84">no_meja, metode_bayar, status</text>
+    <text class="field" x="14" y="106">subtotal, service, pajak</text>
+    <text class="field" x="14" y="128">total, timestamps</text>
+  </g>
+  <g transform="translate(390 680)">
+    <rect class="entity" width="255" height="155"/>
+    <path class="head" d="M12 0 H243 Q255 0 255 12 V38 H0 V12 Q0 0 12 0"/>
+    <text class="title" x="14" y="25">detail_pesanans</text>
+    <text class="field" x="14" y="62">PK id_detail</text>
+    <text class="field" x="14" y="84">FK id_pesanan, FK id_menu</text>
+    <text class="field" x="14" y="106">jumlah, harga_satuan</text>
+    <text class="field" x="14" y="128">subtotal_item</text>
+  </g>
+  <g transform="translate(760 680)">
+    <rect class="entity" width="255" height="155"/>
+    <path class="head" d="M12 0 H243 Q255 0 255 12 V38 H0 V12 Q0 0 12 0"/>
+    <text class="title" x="14" y="25">detail_pesanan_bahans</text>
+    <text class="field" x="14" y="62">PK id_detail_bahan</text>
+    <text class="field" x="14" y="84">FK id_detail, FK id_bahan?</text>
+    <text class="field" x="14" y="106">nama_bahan, satuan_dasar</text>
+    <text class="field" x="14" y="128">jumlah_dipakai (snapshot)</text>
+  </g>
+</svg>

@@ -53,23 +53,39 @@ In order to ensure that the Laravel community is welcoming to all, please review
 
 If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-## Data Katalog UKK
+## Migrasi, Impor Data, dan ERD
 
-CSV perusahaan disimpan di `database/seeders/data/` dan dimuat oleh `CompanyCsvSeeder` melalui `DatabaseSeeder`:
+Migrasi skema berada di `database/migrations/`. Seeder awal `DatabaseSeeder` berada di `database/seeders/DatabaseSeeder.php`; seeder katalog CSV berada di `database/seeders/CompanyCsvSeeder.php`. Berkas CSV sumber berada di `database/seeders/data/`.
 
 ```sh
 php artisan migrate --seed
 ```
 
-Seeder menyimpan kode bahan/menu dan master kategori, menormalkan `kg` menjadi `g` serta `liter` menjadi `ml`, dan mengatur `batas_minimum` ke `0`. Harga bahan juga dikonversi ke satuan dasar. Stok demo Susu UHT menjadi `300 ml`; typo `Biji kopi arabica` pada resep dipetakan ke `Biji kopi arabika`.
+CSV mempertahankan satuan aslinya. Saat diimpor, `kg` dikonversi menjadi `g` dan `liter` menjadi `ml` sesuai satuan dasar bahan. Karena itu, `seed_stok_demo.csv` mencatat Susu UHT sebanyak `0.3 liter`, yang disimpan sebagai `300 ml`. Batas minimum awal setiap bahan adalah `0`; harga bahan juga dikonversi ke satuan dasar.
 
-`Susu oat` dan `Sirup vanila` tidak ada di CSV bahan, sehingga dibuat sebagai placeholder dengan stok dan harga `0`. Lengkapi harga serta stoknya sebelum menjual menu yang memakainya. Seeder mempertahankan stok bahan yang sudah ada dan tidak mengganti resep menu yang sudah memiliki detail transaksi.
+Pencocokan nama bahan resep dilakukan setelah trim dan tanpa membedakan huruf besar/kecil. Alias typo eksplisit saat ini adalah `Biji kopi arabica` → `Biji kopi arabika`. Bahan resep yang tidak ditemukan di `bahan.csv` tidak dibuat sebagai placeholder; seluruh resep menu yang memerlukan bahan tak terdaftar tidak diimpor sehingga menu tersebut tidak dapat dipesan sampai resepnya dilengkapi. Seeder mempertahankan stok yang sudah ada dan resep menu yang sudah mempunyai transaksi.
 
 Untuk menerapkan katalog pada database yang sudah berjalan, gunakan `php artisan db:seed`. Untuk membuat ulang database demo dari nol, gunakan `php artisan migrate:fresh --seed` **hanya pada database yang boleh dihapus**; perintah tersebut menghapus semua data yang ada.
 
+ERD dalam format gambar SVG berada di `docs/erd/erd.svg`. Riwayat stok masuk juga menyimpan catatan pembelian, harga beli per satuan, dan total pengeluaran.
+
+Jika Supplier tidak dikonfigurasi, tidak dapat dihubungi, atau mengembalikan respons gagal, harga lokal terakhir tetap dipakai. Halaman harga bahan menampilkan waktu pembaruan terakhir tersebut.
+Konfigurasi opsional menggunakan `SUPPLIER_API_URL` dan `SUPPLIER_API_KEY` pada `.env`.
+
+## APK Pelanggan
+
+APK berada terpisah di `apk/KedaiKopiSenja.apk`; project Android WebView berada di `mobile/`. APK membuka halaman login pelanggan Laravel melalui `base_url` di `mobile/app/src/main/res/values/strings.xml`. Ganti nilai tersebut ke URL dasar deployment yang dapat diakses pelanggan sebelum build ulang:
+
+```powershell
+cd mobile
+.\gradlew.bat assembleDebug
+```
+
+Hasil build tersedia di `mobile/app/build/outputs/apk/debug/app-debug.apk`. APK yang disertakan merupakan build debug.
+
 ## Pengelolaan Pesanan Kasir
 
-Kasir dapat menambah dan melihat pesanan, mengedit pesanan berstatus `Baru` atau `Diproses`, melanjutkan status secara berurutan, serta menghapus dari daftar aktif dengan membatalkan pesanan. Pembatalan selalu meminta konfirmasi, mengembalikan stok, dan mempertahankan riwayat/struk dengan status `Dibatalkan`. Manajer tidak mendapat akses untuk mengubah pesanan.
+Kasir dapat menambah dan melihat pesanan, mengedit pesanan berstatus `Baru` atau `Diproses`, melanjutkan status secara berurutan, serta membatalkan pesanan hanya saat status `Baru`. Pembatalan mengembalikan stok dan mempertahankan riwayat/struk dengan status `Dibatalkan`. Manajer tidak mendapat akses untuk mengubah pesanan.
 
 Setiap detail pesanan menyimpan snapshot bahan yang dipakai agar edit dan pembatalan mengembalikan/mengurangi stok berdasarkan resep saat transaksi, meskipun resep diubah kemudian. Terapkan migration terbaru dengan `php artisan migrate`. Pesanan lama yang dibuat sebelum migration snapshot tidak dapat diedit karena pemakaian bahannya tidak tersimpan.
 

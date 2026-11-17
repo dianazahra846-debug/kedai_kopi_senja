@@ -8,12 +8,13 @@ use App\Models\Pesanan;
 use App\Services\PesananService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Exception;
 
 class PesananPelangganController extends Controller
 {
     public function menu()
     {
-        $menus = Menu::with('reseps.bahan')->where ('is_aktif', true)->orderBy('nama_menu')->get();
+        $menus = Menu::with('reseps.bahan')->where('is_aktif', true)->orderBy('nama_menu')->get();
         return view('pelanggan.menu', compact('menus'));
     }
 
@@ -23,37 +24,41 @@ class PesananPelangganController extends Controller
             'no_meja' => 'required|integer|min:1|max:10',
             'metode_bayar' => 'required|in:Tunai,QRIS',
             'items' => 'required|array|min:1',
+            'items.*.id_menu' => 'required|integer|min:1',
+            'items.*.jumlah' => 'required|integer|min:1',
         ]);
 
-        $pesanan = $pesananService->buatPesanan(
-            Auth::user(),
-            (int) $request->no_meja,
-            $request->metode_bayar,
-            $request->items
-        );
-        
-        return redirect()->route('pelanggan.pesanan.show', $pesanan->id_pesanan)
-        ->with('success', 'Pesanan berhasil dibuat!');
+        try {
+            $pesanan = $pesananService->buatPesanan(
+                Auth::user(),
+                (int) $request->no_meja,
+                $request->metode_bayar,
+                $request->items
+            );
+
+            return redirect()->route('pelanggan.pesanan.show', $pesanan->id_pesanan)
+                ->with('success', 'Pesanan berhasil dibuat!');
+        } catch (Exception $e) {
+            return back()->withErrors(['pesanan' => $e->getMessage()])->withInput();
+        }
     }
 
     public function index()
     {
         //Hanya menampilkan pesanan milik pelanggan yang sedang login (Wireframe P12)
         $pesanans = Pesanan::where('id_user', Auth::id())
-        ->orderByDesc('id_pesanan')
-        ->get();
+            ->orderByDesc('id_pesanan')
+            ->get();
 
-        return view ('pelanggan.pesanan.index', compact ('pesanans'));
+        return view('pelanggan.pesanan.index', compact('pesanans'));
     }
 
-    public function show($id) 
+    public function show($id)
     {
+        $pesanan = Pesanan::with('detailPesanans.menu')
+            ->where('id_user', Auth::id())
+            ->findOrFail($id);
 
-    //Pastikan pelanggan tidak bisa membuka struk milik orang lain (Wireframe P14)
-    $pesanan = Pesanan::with('detailPesanans.menu')
-    ->where('id_user', Auth::id())
-    ->findOrFail($id);
-
-    return view('pelanggan.pesanan.show', compact ('pesanan'));
+        return view('pelanggan.pesanan.show', compact('pesanan'));
     }
 }

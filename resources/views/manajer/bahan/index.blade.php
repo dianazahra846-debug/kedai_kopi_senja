@@ -8,6 +8,15 @@
         <p class="mt-1 text-stone-500">Daftar bahan baku dan stok kedai.</p>
     </div>
 
+    @if($bahanMenipis->isNotEmpty())
+        <div class="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-950">
+            <h3 class="font-bold">Peringatan: {{ $bahanMenipis->count() }} bahan menipis atau habis</h3>
+            <p class="mt-1 text-sm">
+                {{ $bahanMenipis->map(fn ($bahan) => $bahan->nama_bahan)->implode(', ') }}
+            </p>
+        </div>
+    @endif
+
     <div class="mb-6 rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
         <h3 class="mb-4 text-lg font-bold text-stone-800">Tambah Bahan</h3>
 
@@ -75,20 +84,51 @@
                         <th class="p-4">Satuan</th>
                         <th class="p-4">Batas Minimum</th>
                         <th class="p-4">Harga per Satuan</th>
+                        <th class="p-4">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
                     @forelse($bahans as $bahan)
                         <tr>
-                            <td class="p-4 font-medium text-stone-800">{{ $bahan->nama_bahan }}</td>
+                            <td class="p-4 font-medium text-stone-800">
+                                {{ $bahan->nama_bahan }}
+                                @if((float) $bahan->stok <= (float) $bahan->batas_minimum)
+                                    <span class="ml-2 rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-900">
+                                        Menipis
+                                    </span>
+                                @endif
+                            </td>
                             <td class="p-4">{{ number_format((float) $bahan->stok, 2, ',', '.') }}</td>
                             <td class="p-4">{{ $bahan->satuan_dasar }}</td>
                             <td class="p-4">{{ number_format((float) $bahan->batas_minimum, 2, ',', '.') }}</td>
                             <td class="p-4">Rp {{ number_format((float) $bahan->harga_per_satuan, 0, ',', '.') }}</td>
+                            <td class="p-4">
+                                <details>
+                                    <summary class="cursor-pointer font-semibold text-amber-900">Ubah</summary>
+                                    <form action="{{ route('manajer.bahan.update', $bahan->id_bahan) }}" method="POST"
+                                          class="mt-3 grid min-w-64 gap-2">
+                                        @csrf
+                                        @method('PUT')
+                                        <input name="nama_bahan" value="{{ $bahan->nama_bahan }}" required maxlength="100"
+                                               class="rounded border border-stone-300 px-2 py-1">
+                                        <select name="satuan_dasar" required class="rounded border border-stone-300 px-2 py-1">
+                                            @foreach(['g', 'ml', 'pcs'] as $satuan)
+                                                <option value="{{ $satuan }}" @selected($bahan->satuan_dasar === $satuan)>{{ $satuan }}</option>
+                                            @endforeach
+                                        </select>
+                                        <label class="text-xs text-stone-600">Batas minimum ({{ $bahan->satuan_dasar }})
+                                            <input type="number" name="batas_minimum" value="{{ $bahan->batas_minimum }}"
+                                                   min="0" step="0.01" required
+                                                   class="mt-1 w-full rounded border border-stone-300 px-2 py-1">
+                                        </label>
+                                        <button class="rounded bg-amber-900 px-3 py-2 text-white">Simpan</button>
+                                    </form>
+                                </details>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="p-8 text-center text-stone-500">
+                            <td colspan="6" class="p-8 text-center text-stone-500">
                                 Belum ada bahan yang terdaftar.
                             </td>
                         </tr>

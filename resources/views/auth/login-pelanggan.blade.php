@@ -27,7 +27,7 @@
         @endif
 
         <!-- Form Login yang mengarah ke route login pelanggan -->
-        <form action="{{ route('pelanggan.login.submit') }}" method="POST" class="space-y-4">
+        <form action="{{ route('pelanggan.login.post') }}" method="POST" class="space-y-4">
             @csrf
 
             <div>
@@ -49,6 +49,11 @@
                 Masuk
             </button>
         </form>
+
+        <p class="mt-5 text-center text-sm text-slate-600">
+            Belum punya akun?
+            <a href="{{ route('pelanggan.register') }}" class="font-semibold text-blue-700">Daftar</a>
+        </p>
     </div>
 
 </body>

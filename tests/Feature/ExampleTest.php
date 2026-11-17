@@ -40,6 +40,145 @@ class ExampleTest extends TestCase
             ->assertSee('Kelola Bahan');
     }
 
+    public function test_a_manager_can_open_the_management_and_reporting_pages(): void
+    {
+        $manager = User::create([
+            'nama' => 'Manajer Pages',
+            'username' => 'manajer-pages',
+            'password' => 'password123',
+            'role' => 'Manajer',
+        ]);
+
+        $this->actingAs($manager);
+        foreach ([
+            'akun.password',
+            'manajer.menu.index',
+            'manajer.resep.index',
+            'manajer.stok-masuk.index',
+            'manajer.laporan.penjualan',
+            'manajer.laporan.bahan-menipis',
+            'manajer.laporan.margin',
+            'manajer.harga-bahan',
+        ] as $routeName) {
+            $this->get(route($routeName))->assertOk();
+        }
+
+        $this->post(route('manajer.menu.store'), [
+            'nama_menu' => 'Kopi Uji',
+            'kategori' => 'Kopi',
+            'harga_jual' => 15000,
+            'is_aktif' => 1,
+        ])->assertRedirect();
+        $menu = Menu::where('nama_menu', 'Kopi Uji')->firstOrFail();
+        $bahan = Bahan::create([
+            'nama_bahan' => 'Biji Uji',
+            'satuan_dasar' => 'g',
+            'stok' => 100,
+            'batas_minimum' => 0,
+            'harga_per_satuan' => 100,
+        ]);
+        $this->post(route('manajer.resep.store'), [
+            'id_menu' => $menu->id_menu,
+            'id_bahan' => $bahan->id_bahan,
+            'takaran' => 18,
+        ])->assertRedirect();
+        $this->assertDatabaseHas('reseps', [
+            'id_menu' => $menu->id_menu,
+            'id_bahan' => $bahan->id_bahan,
+            'takaran' => 18,
+        ]);
+
+        $this->patch(route('manajer.menu.toggle', $menu->id_menu))->assertRedirect();
+        $this->assertFalse($menu->fresh()->is_aktif);
+    }
+
+    public function test_manager_material_page_warns_when_stock_is_at_or_below_minimum(): void
+    {
+        $manager = User::create([
+            'nama' => 'Manajer Stock Alert',
+            'username' => 'manajer-stock-alert',
+            'password' => 'password123',
+            'role' => 'Manajer',
+        ]);
+        Bahan::create([
+            'nama_bahan' => 'Bahan Hampir Habis',
+            'satuan_dasar' => 'pcs',
+            'stok' => 2,
+            'batas_minimum' => 2,
+            'harga_per_satuan' => 500,
+        ]);
+
+        $this->actingAs($manager)
+            ->get(route('manajer.bahan.index'))
+            ->assertOk()
+            ->assertSee('bahan menipis atau habis')
+            ->assertSee('Bahan Hampir Habis');
+    }
+
+    public function test_manager_purchase_entry_increases_stock_and_records_expense(): void
+    {
+        $manager = User::create([
+            'nama' => 'Manajer Purchase',
+            'username' => 'manajer-purchase',
+            'password' => 'password123',
+            'role' => 'Manajer',
+        ]);
+        $bahan = Bahan::create([
+            'nama_bahan' => 'Susu untuk pembelian',
+            'satuan_dasar' => 'ml',
+            'stok' => 100,
+            'batas_minimum' => 50,
+            'harga_per_satuan' => 10,
+        ]);
+
+        $this->actingAs($manager)->post(route('manajer.stok-masuk.store'), [
+            'tanggal' => '2026-11-17',
+            'id_bahan' => $bahan->id_bahan,
+            'jumlah' => 250,
+            'harga_satuan_beli' => 12,
+            'catatan' => 'Invoice supplier 123',
+        ])->assertRedirect();
+
+        $this->assertSame(350.0, (float) $bahan->fresh()->stok);
+        $this->assertDatabaseHas('stok_masuks', [
+            'id_bahan' => $bahan->id_bahan,
+            'id_user' => $manager->id_user,
+            'total_pengeluaran' => 3000,
+            'catatan' => 'Invoice supplier 123',
+        ]);
+        $this->get(route('manajer.stok-masuk.index'))
+            ->assertOk()
+            ->assertSee('Invoice supplier 123');
+    }
+
+    public function test_supplier_outage_keeps_the_last_saved_ingredient_price(): void
+    {
+        $manager = User::create([
+            'nama' => 'Manajer Supplier',
+            'username' => 'manajer-supplier',
+            'password' => 'password123',
+            'role' => 'Manajer',
+        ]);
+        $updatedAt = now()->subDay()->startOfSecond();
+        $bahan = Bahan::create([
+            'nama_bahan' => 'Kopi Supplier',
+            'satuan_dasar' => 'g',
+            'stok' => 100,
+            'batas_minimum' => 10,
+            'harga_per_satuan' => 180,
+            'harga_diperbarui_pada' => $updatedAt,
+        ]);
+        config(['services.supplier.url' => null]);
+
+        $this->actingAs($manager)
+            ->post(route('manajer.harga-bahan.sinkron'))
+            ->assertRedirect()
+            ->assertSessionHas('warning');
+
+        $this->assertSame(180.0, (float) $bahan->fresh()->harga_per_satuan);
+        $this->assertEquals($updatedAt, $bahan->fresh()->harga_diperbarui_pada);
+    }
+
     public function test_a_cashier_can_open_the_customer_password_reset_page(): void
     {
         $cashier = User::create([
@@ -53,6 +192,60 @@ class ExampleTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Cari Akun Pelanggan');
+    }
+
+    public function test_customer_can_login_browse_menu_and_place_an_order_without_recipe_details(): void
+    {
+        $customer = User::create([
+            'nama' => 'Pelanggan Mobile',
+            'no_hp' => '081111111111',
+            'password' => 'password123',
+            'role' => 'Pelanggan',
+        ]);
+        $bahan = Bahan::create([
+            'nama_bahan' => 'Biji rahasia resep',
+            'satuan_dasar' => 'g',
+            'stok' => 100,
+            'batas_minimum' => 0,
+            'harga_per_satuan' => 100,
+        ]);
+        $menu = Menu::create([
+            'nama_menu' => 'Latte Mobile',
+            'kategori' => 'Kopi',
+            'harga_jual' => 20000,
+            'is_aktif' => true,
+        ]);
+        Resep::create([
+            'id_menu' => $menu->id_menu,
+            'id_bahan' => $bahan->id_bahan,
+            'takaran' => 18,
+        ]);
+
+        $this->get(route('pelanggan.login'))
+            ->assertOk()
+            ->assertSee(route('pelanggan.login.post'));
+        $this->actingAs($customer)
+            ->get(route('pelanggan.menu'))
+            ->assertOk()
+            ->assertSee('Latte Mobile')
+            ->assertDontSee('Biji rahasia resep')
+            ->assertDontSee('HPP')
+            ->assertDontSee('Margin');
+
+        $this->post(route('pelanggan.pesanan.store'), [
+            'no_meja' => 2,
+            'metode_bayar' => 'QRIS',
+            'items' => [[
+                'id_menu' => $menu->id_menu,
+                'jumlah' => 1,
+            ]],
+        ])->assertRedirect(route('pelanggan.pesanan.show', 1));
+
+        $this->get(route('pelanggan.pesanan.show', 1))
+            ->assertOk()
+            ->assertSee('Service charge')
+            ->assertSee('Pajak')
+            ->assertSee('Rp 20.000');
     }
 
     public function test_a_cashier_can_save_an_order_and_stock_is_deducted(): void
@@ -237,7 +430,7 @@ class ExampleTest extends TestCase
         $this->assertSame(80.0, (float) $bahan->fresh()->stok);
     }
 
-    public function test_a_cashier_can_hapus_a_processed_order_with_a_confirmation_warning_and_restore_stock(): void
+    public function test_a_cashier_cannot_cancel_a_processed_order_or_restore_its_stock(): void
     {
         [$cashier, $menu, $bahan] = $this->createCashierMenuAndIngredient();
         $this->actingAs($cashier)->post(route('kasir.pesanan.store'), [
@@ -250,17 +443,17 @@ class ExampleTest extends TestCase
         $this->assertSame(80.0, (float) $bahan->fresh()->stok);
 
         $this->get(route('kasir.pesanan.index'))
-            ->assertSee('Hapus')
-            ->assertSee('confirm(');
+            ->assertDontSee('Hapus')
+            ->assertDontSee('confirm(');
 
         $this->patch(route('kasir.pesanan.batalkan', 1))
-            ->assertRedirect();
+            ->assertSessionHasErrors('status');
 
         $this->assertDatabaseHas('pesanans', [
             'id_pesanan' => 1,
-            'status' => 'Dibatalkan',
+            'status' => 'Diproses',
         ]);
-        $this->assertSame(100.0, (float) $bahan->fresh()->stok);
+        $this->assertSame(80.0, (float) $bahan->fresh()->stok);
     }
 
     public function test_a_manager_cannot_open_cashier_order_crud_routes(): void

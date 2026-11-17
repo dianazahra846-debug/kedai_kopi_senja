@@ -170,6 +170,16 @@ class CompanyCsvSeeder extends Seeder
             static fn (Menu $menu): int => (int) $menu->id_menu,
             array_values($menuByKode)
         );
+        $rows = $this->readCsv('resep.csv');
+        $menuCodesWithMissingIngredients = [];
+
+        foreach ($rows as $row) {
+            $ingredientName = $this->canonicalIngredientName($row['nama_bahan']);
+            if (! isset($bahanByNama[$this->normalizeName($ingredientName)])
+                && ! $this->findBahanByName($ingredientName)) {
+                $menuCodesWithMissingIngredients[$row['kode_menu']] = true;
+            }
+        }
 
         $menuIdsWithoutOrders = array_values(array_diff($menuIds, $menuIdsWithOrders));
         Resep::whereIn('id_menu', $menuIdsWithoutOrders)->delete();
@@ -177,11 +187,22 @@ class CompanyCsvSeeder extends Seeder
         $protectedMenuIds = array_flip($menuIdsWithOrders);
         $warnedMenuIds = [];
 
-        foreach ($this->readCsv('resep.csv') as $row) {
+        foreach ($rows as $row) {
             $menu = $menuByKode[$row['kode_menu']] ?? null;
 
             if (! $menu) {
                 throw new RuntimeException("Menu dengan kode {$row['kode_menu']} tidak ditemukan.");
+            }
+
+            if (isset($menuCodesWithMissingIngredients[$row['kode_menu']])) {
+                if (! isset($warnedMenuIds[$menu->id_menu])) {
+                    $this->command?->warn(
+                        "Resep {$menu->nama_menu} tidak diimpor karena mengandung bahan yang tidak terdaftar di bahan.csv."
+                    );
+                    $warnedMenuIds[$menu->id_menu] = true;
+                }
+
+                continue;
             }
 
             $ingredientName = $this->canonicalIngredientName($row['nama_bahan']);
@@ -194,19 +215,9 @@ class CompanyCsvSeeder extends Seeder
             );
 
             if (! $bahan) {
-                $bahan = Bahan::create([
-                    'kode_bahan' => null,
-                    'nama_bahan' => $ingredientName,
-                    'satuan_dasar' => $satuan,
-                    'stok' => 0,
-                    'batas_minimum' => 0,
-                    'harga_per_satuan' => 0,
-                    'harga_diperbarui_pada' => null,
-                ]);
-                $this->command?->warn(
-                    "Placeholder bahan {$ingredientName} dibuat dengan stok dan harga 0."
-                );
-            } elseif ($bahan->satuan_dasar !== $satuan) {
+                throw new RuntimeException("Bahan resep {$ingredientName} tidak ditemukan.");
+            }
+            if ($bahan->satuan_dasar !== $satuan) {
                 throw new RuntimeException(
                     "Satuan resep {$row['nama_bahan']} ({$satuan}) tidak sesuai dengan satuan bahan ({$bahan->satuan_dasar})."
                 );
