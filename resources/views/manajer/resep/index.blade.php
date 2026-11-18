@@ -29,7 +29,9 @@
                 <label class="text-sm font-medium">Bahan
                     <select name="id_bahan" required class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2">
                         @foreach($bahans as $bahan)
-                            <option value="{{ $bahan->id_bahan }}">{{ $bahan->nama_bahan }} ({{ $bahan->satuan_dasar }})</option>
+                            <option value="{{ $bahan->id_bahan }}">
+                                {{ $bahan->nama_bahan }} - {{ number_format((float) $bahan->stok, 2, ',', '.') }} {{ $bahan->satuan_dasar }} tersedia
+                            </option>
                         @endforeach
                     </select>
                 </label>
@@ -50,7 +52,14 @@
             <h3 class="border-b border-stone-200 p-5 text-lg font-bold">Resep {{ $selectedMenu->nama_menu }}</h3>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
-                    <thead class="bg-stone-50 text-stone-600"><tr><th class="p-4">Bahan</th><th class="p-4">Takaran</th><th class="p-4">Aksi</th></tr></thead>
+                    <thead class="bg-stone-50 text-stone-600">
+                        <tr>
+                            <th class="p-4">Bahan</th>
+                            <th class="p-4">Takaran per porsi</th>
+                            <th class="p-4">Stok tersedia</th>
+                            <th class="p-4">Aksi</th>
+                        </tr>
+                    </thead>
                     <tbody class="divide-y divide-stone-100">
                         @forelse($selectedMenu->reseps as $resep)
                             <tr>
@@ -66,6 +75,21 @@
                                     </form>
                                 </td>
                                 <td class="p-4">
+                                    @if($resep->bahan)
+                                        <span>
+                                            {{ number_format((float) $resep->bahan->stok, 2, ',', '.') }}
+                                            {{ $resep->bahan->satuan_dasar }}
+                                        </span>
+                                        @if((float) $resep->bahan->stok < (float) $resep->takaran)
+                                            <span class="mt-1 block text-xs font-semibold text-red-700">
+                                                Stok belum cukup untuk 1 porsi
+                                            </span>
+                                        @endif
+                                    @else
+                                        <span class="text-stone-500">Bahan tidak tersedia</span>
+                                    @endif
+                                </td>
+                                <td class="p-4">
                                     <form action="{{ route('manajer.resep.destroy', $resep->id_resep) }}" method="POST"
                                           onsubmit="return confirm('Hapus bahan ini dari resep?')">
                                         @csrf
@@ -75,7 +99,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="3" class="p-8 text-center text-stone-500">Menu ini belum memiliki resep dan tidak dapat dipesan.</td></tr>
+                            <tr><td colspan="4" class="p-8 text-center text-stone-500">Menu ini belum memiliki resep dan tidak dapat dipesan.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

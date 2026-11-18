@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Menu;
 use App\Models\Pesanan;
 use App\Services\PesananService;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Exception;
 
 class PesananKasirController extends Controller
 {
@@ -187,7 +187,7 @@ class PesananKasirController extends Controller
             return $pesanan;
         });
 
-        if (!$pesanan) {
+        if (! $pesanan) {
             return back()->withErrors([
                 'status' => 'Status pesanan tidak dapat diubah lagi.',
             ]);
@@ -227,11 +227,15 @@ class PesananKasirController extends Controller
     /**
      * Daftar menu read-only untuk Kasir.
      */
-    public function daftarMenu()
+    public function daftarMenu(Request $request)
     {
-        $menus = Menu::with('reseps.bahan')
-            ->orderBy('nama_menu')
-            ->get();
+        $query = Menu::with('reseps.bahan');
+
+        if ($request->filled('cari')) {
+            $query->where('nama_menu', 'like', '%'.$request->input('cari').'%');
+        }
+
+        $menus = $query->orderBy('nama_menu')->get();
 
         return view('kasir.menu.index', compact('menus'));
     }

@@ -6,16 +6,21 @@ use App\Http\Controllers\Controller;
 use App\Models\Menu;
 use App\Models\Pesanan;
 use App\Services\PesananService;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Exception;
 
 class PesananPelangganController extends Controller
 {
     public function menu()
     {
         $menus = Menu::with('reseps.bahan')->where('is_aktif', true)->orderBy('nama_menu')->get();
-        return view('pelanggan.menu', compact('menus'));
+        $pesananAktif = Auth::user()->pesanans()
+            ->where('status', 'Baru')
+            ->latest('id_pesanan')
+            ->first();
+
+        return view('pelanggan.menu', compact('menus', 'pesananAktif'));
     }
 
     public function store(Request $request, PesananService $pesananService)
@@ -45,7 +50,7 @@ class PesananPelangganController extends Controller
 
     public function index()
     {
-        //Hanya menampilkan pesanan milik pelanggan yang sedang login (Wireframe P12)
+        // Hanya menampilkan pesanan milik pelanggan yang sedang login (Wireframe P12)
         $pesanans = Pesanan::where('id_user', Auth::id())
             ->orderByDesc('id_pesanan')
             ->get();

@@ -49,8 +49,10 @@ class AuthController extends Controller
     public function loginPelanggan(Request $request)
     {
         $credentials = $request->validate([
-            'no_hp' => 'required|digits_between:10,15',
+            'no_hp' => ['required', 'string', 'regex:/\A[0-9]{10,15}\z/'],
             'password' => 'required|string',
+        ], [
+            'no_hp.regex' => 'Nomor HP harus terdiri dari 10 sampai 15 digit angka tanpa spasi atau tanda baca',
         ]);
 
         $user = User::where('no_hp', $credentials['no_hp'])
@@ -80,12 +82,11 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'nama' => 'required|string|max:100',
-            'no_hp' => 'required|numeric|digits_between:10,15|unique:users,no_hp',
+            'no_hp' => ['required', 'string', 'regex:/\A[0-9]{10,15}\z/', 'unique:users,no_hp'],
             'password' => 'required|string|min:8|confirmed',
         ], [
             'no_hp.unique' => 'Nomor HP sudah terdaftar',
-            'no_hp.numeric' => 'Nomor HP hanya boleh berisi angka',
-            'no_hp.digits_between' => 'Nomor HP minimal 10 digit',
+            'no_hp.regex' => 'Nomor HP harus terdiri dari 10 sampai 15 digit angka tanpa spasi atau tanda baca',
             'password.min' => 'Password minimal 8 karakter',
             'password.confirmed' => 'Konfirmasi password tidak sama',
         ]);
@@ -98,6 +99,8 @@ class AuthController extends Controller
         ]);
 
         Auth::login($user);
+        $request->session()->regenerate();
+
         return redirect()->route('pelanggan.menu');
     }
 
@@ -114,7 +117,7 @@ class AuthController extends Controller
 
         $user = Auth::user();
 
-        if (!Hash::check($request->password_lama, $user->password)) {
+        if (! Hash::check($request->password_lama, $user->password)) {
             return back()->withErrors(['password_lama' => 'Password lama salah']);
         }
 

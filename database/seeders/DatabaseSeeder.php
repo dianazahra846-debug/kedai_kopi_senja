@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
         User::firstOrCreate(
             ['username' => 'kasir'],
             [
-                'nama' => 'Sari (Kasir)',
+                'nama' => 'Kasir',
                 'password' => Hash::make('password123'),
                 'role' => 'Kasir',
             ]

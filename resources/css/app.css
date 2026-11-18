@@ -6,4 +6,130 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-muted-red-50: #f7e9e5;
+    --color-muted-red-800: #74313d;
+    --color-muted-red-900: #51242d;
+    --color-oat-50: #fffaf1;
+    --color-oat-100: #f3e7d2;
+    --color-pumpkin-600: #c66c3b;
+    --color-pumpkin-700: #a6502b;
+}
+
+.staff-theme {
+    --staff-red: #74313d;
+    --staff-red-deep: #51242d;
+    --staff-oat: #f3e7d2;
+    --staff-oat-light: #fffaf1;
+    --staff-pumpkin: #c66c3b;
+    --staff-pumpkin-deep: #a6502b;
+    --staff-ink: #473634;
+    --staff-muted: #887770;
+    background-color: var(--staff-oat);
+    color: var(--staff-ink);
+}
+
+.staff-theme header.bg-amber-950 {
+    background-color: var(--staff-red-deep);
+}
+
+.staff-theme header .text-amber-200 {
+    color: #edd8c8;
+}
+
+.staff-theme aside {
+    background-color: var(--staff-oat-light);
+    border-color: #e4d3c3;
+}
+
+.staff-theme aside nav a:hover {
+    background-color: #f7e9e5;
+}
+
+.staff-theme .bg-white {
+    background-color: var(--staff-oat-light);
+}
+
+.staff-theme .bg-stone-50 {
+    background-color: #f5ecdf;
+}
+
+.staff-theme.bg-stone-100,
+.staff-theme .bg-stone-100 {
+    background-color: var(--staff-oat);
+}
+
+.staff-theme .bg-stone-200 {
+    background-color: #e7d9ca;
+}
+
+.staff-theme .bg-amber-50,
+.staff-theme .bg-amber-100 {
+    background-color: #f7e9e5;
+}
+
+.staff-theme .bg-amber-950 {
+    background-color: var(--staff-red-deep);
+}
+
+.staff-theme .bg-amber-900 {
+    background-color: var(--staff-pumpkin);
+}
+
+.staff-theme .bg-amber-800 {
+    background-color: var(--staff-pumpkin-deep);
+}
+
+.staff-theme .bg-stone-800 {
+    background-color: var(--staff-red);
+    color: #fffaf1;
+}
+
+.staff-theme .text-stone-800,
+.staff-theme .text-stone-900 {
+    color: var(--staff-ink);
+}
+
+.staff-theme .text-stone-500,
+.staff-theme .text-stone-600 {
+    color: var(--staff-muted);
+}
+
+.staff-theme .text-stone-700 {
+    color: #624d47;
+}
+
+.staff-theme .text-amber-950,
+.staff-theme .text-amber-900,
+.staff-theme .text-amber-800 {
+    color: var(--staff-red);
+}
+
+.staff-theme .border-stone-100,
+.staff-theme .border-stone-200,
+.staff-theme .border-stone-300 {
+    border-color: #e4d3c3;
+}
+
+.staff-theme button.bg-amber-900:hover,
+.staff-theme a.bg-amber-900:hover,
+.staff-theme button.bg-amber-800:hover,
+.staff-theme a.bg-amber-800:hover {
+    background-color: var(--staff-pumpkin-deep);
+}
+
+.staff-theme input,
+.staff-theme select {
+    color: var(--staff-ink);
+}
+
+.staff-theme input:focus,
+.staff-theme select:focus {
+    border-color: var(--staff-pumpkin);
+    outline-color: var(--staff-pumpkin);
+}
+
+@media print {
+    .staff-theme {
+        background: #fff;
+    }
 }

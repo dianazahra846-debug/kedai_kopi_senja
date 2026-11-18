@@ -9,6 +9,8 @@
         * { box-sizing: border-box; }
         body { margin: 0; background: #fafaf9; color: #292524; font: 16px/1.5 system-ui, sans-serif; }
         header { background: #451a03; color: white; padding: 14px 18px; }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; }
         header strong { display: block; font-size: 19px; }
         header nav { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
         header a { color: #fde68a; text-decoration: none; font-size: 14px; }
@@ -40,13 +42,17 @@
 </head>
 <body>
     <header>
-        <strong>Kedai Kopi Senja</strong>
+        <div class="brand">
+            <img src="{{ asset('images/kedai-kopi-senja.png') }}" alt="Logo Kedai Kopi Senja">
+            <strong>Kedai Kopi Senja</strong>
+        </div>
         @auth
             <nav aria-label="Navigasi pelanggan">
                 <a href="{{ route('pelanggan.menu') }}">Menu</a>
                 <a href="{{ route('pelanggan.pesanan.index') }}">Pesanan Saya</a>
                 <a href="{{ route('pelanggan.akun') }}">Akun</a>
-                <form action="{{ route('logout') }}" method="POST">
+                <form action="{{ route('logout') }}" method="POST"
+                      onsubmit="return confirm('Apakah Anda yakin ingin keluar dari akun?')">
                     @csrf
                     <button class="logout" type="submit">Keluar</button>
                 </form>

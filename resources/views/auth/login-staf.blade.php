@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Staf - Kedai Kopi Senja</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/js/app.js'])
 </head>
 
 <body class="min-h-screen bg-stone-100 flex items-center justify-center px-4">
@@ -13,6 +14,8 @@
     <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
 
         <div class="text-center mb-8">
+            <img src="{{ asset('images/kedai-kopi-senja.png') }}" alt="Logo Kedai Kopi Senja"
+                 class="mx-auto mb-4 h-28 w-28 rounded-2xl object-cover shadow-sm">
             <h1 class="text-3xl font-bold text-amber-950">
                 Kedai Kopi Senja
             </h1>
@@ -63,12 +66,18 @@
                 </label>
 
                 <input
+                    id="login-password"
                     type="password"
                     name="password"
                     placeholder="Masukkan password"
                     required
                     class="w-full border border-stone-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-800"
                 >
+                <button type="button" data-password-toggle aria-controls="login-password" aria-pressed="false"
+                        aria-label="Tampilkan password"
+                        class="mt-2 text-sm font-semibold text-amber-900 hover:text-amber-800">
+                    Tampilkan
+                </button>
             </div>
 
             <button

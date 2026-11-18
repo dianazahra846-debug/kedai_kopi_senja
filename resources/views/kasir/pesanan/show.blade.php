@@ -269,7 +269,6 @@
             <div><span>No. Pesanan</span><strong>{{ $pesanan->kode_pesanan }}</strong></div>
             <div><span>Tanggal</span><strong>{{ $pesanan->created_at?->format('d-m-Y H:i') ?? '-' }}</strong></div>
             <div><span>Meja</span><strong>{{ $pesanan->no_meja }}</strong></div>
-            <div><span>Kasir</span><strong>{{ $pesanan->user->nama ?? '-' }}</strong></div>
             <div><span>Pembayaran</span><strong>{{ $pesanan->metode_bayar }}</strong></div>
         </div>
 
@@ -315,7 +314,14 @@
 
     @media print {
         @page {
-            margin: 8mm;
+            margin: 3mm;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 0;
+            background: #fff;
         }
 
         body * {
@@ -329,8 +335,9 @@
 
         #printable-receipt {
             display: block !important;
-            position: fixed;
-            inset: 0;
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100%;
             color: #111;
             background: #fff;
@@ -338,7 +345,8 @@
         }
 
         .receipt {
-            max-width: 76mm;
+            width: 100%;
+            max-width: 74mm;
             margin: 0 auto;
         }
 
@@ -371,6 +379,14 @@
             display: flex;
             justify-content: space-between;
             gap: 8px;
+        }
+
+        .receipt-header,
+        .receipt-meta,
+        .receipt-totals,
+        .receipt-footer,
+        .receipt-items tr {
+            break-inside: avoid;
         }
 
         .receipt-items {

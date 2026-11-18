@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\Bahan;
+use App\Models\DetailPesanan;
 use App\Models\Menu;
+use App\Models\Pesanan;
 use App\Models\Resep;
 use App\Models\User;
-use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -39,7 +41,104 @@ class ExampleTest extends TestCase
         $response->assertRedirect(route('manajer.bahan.index'));
         $this->get(route('manajer.bahan.index'))
             ->assertOk()
+            ->assertSee('data-confirm="Yakin ingin keluar dari akun Anda?"', false)
             ->assertSee('Kelola Bahan');
+    }
+
+    public function test_authenticated_users_are_redirected_to_their_role_home_from_login(): void
+    {
+        $manager = User::create([
+            'nama' => 'Manajer Redirect',
+            'username' => 'manajer-redirect',
+            'password' => 'password123',
+            'role' => 'Manajer',
+        ]);
+        $cashier = User::create([
+            'nama' => 'Kasir Redirect',
+            'username' => 'kasir-redirect',
+            'password' => 'password123',
+            'role' => 'Kasir',
+        ]);
+        $customer = User::create([
+            'nama' => 'Pelanggan Redirect',
+            'no_hp' => '081234567890',
+            'password' => 'password123',
+            'role' => 'Pelanggan',
+        ]);
+        $customerMustChangePassword = User::create([
+            'nama' => 'Pelanggan Ganti Password',
+            'no_hp' => '081234567891',
+            'password' => 'password123',
+            'role' => 'Pelanggan',
+            'wajib_ganti_password' => true,
+        ]);
+
+        $this->actingAs($manager)
+            ->get(route('login'))
+            ->assertRedirect(route('manajer.bahan.index'));
+        $this->actingAs($cashier)
+            ->get(route('login'))
+            ->assertRedirect(route('kasir.pesanan.create'));
+        $this->actingAs($customer)
+            ->get(route('login'))
+            ->assertRedirect(route('pelanggan.menu'));
+        $this->actingAs($customerMustChangePassword)
+            ->get(route('login'))
+            ->assertRedirect(route('pelanggan.ganti-password'));
+    }
+
+    public function test_staff_and_customer_login_pages_have_password_toggles_and_the_brand_logo(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('data-password-toggle', false)
+            ->assertSee('images/kedai-kopi-senja.png');
+
+        $this->get(route('pelanggan.login'))
+            ->assertOk()
+            ->assertSee('data-password-toggle', false)
+            ->assertSee('images/kedai-kopi-senja.png');
+    }
+
+    public function test_cashier_can_print_a_receipt_without_showing_the_cashier_name(): void
+    {
+        $cashier = User::create([
+            'nama' => 'Kasir',
+            'username' => 'kasir-struk',
+            'password' => 'password123',
+            'role' => 'Kasir',
+        ]);
+        $menu = Menu::create([
+            'nama_menu' => 'Kopi Senja',
+            'kategori' => 'Kopi',
+            'harga_jual' => 18000,
+            'is_aktif' => true,
+        ]);
+        $pesanan = Pesanan::create([
+            'id_user' => $cashier->id_user,
+            'no_meja' => 2,
+            'metode_bayar' => 'Tunai',
+            'status' => 'Selesai',
+            'subtotal' => 18000,
+            'service' => 900,
+            'pajak' => 1890,
+            'total' => 20790,
+        ]);
+        DetailPesanan::create([
+            'id_pesanan' => $pesanan->id_pesanan,
+            'id_menu' => $menu->id_menu,
+            'jumlah' => 1,
+            'harga_satuan' => 18000,
+            'subtotal_item' => 18000,
+        ]);
+
+        $this->actingAs($cashier)
+            ->get(route('kasir.pesanan.show', $pesanan->id_pesanan))
+            ->assertOk()
+            ->assertSee('onclick="window.print()"', false)
+            ->assertSee('id="printable-receipt"', false)
+            ->assertSee('position: absolute', false)
+            ->assertDontSee('<div><span>Kasir</span>', false);
     }
 
     public function test_a_manager_can_open_the_management_and_reporting_pages(): void
@@ -99,7 +198,7 @@ class ExampleTest extends TestCase
             ->assertSee('Habis');
     }
 
-    public function test_manager_material_page_warns_when_stock_is_at_or_below_minimum(): void
+    public function test_manager_material_page_warns_when_stock_is_below_minimum(): void
     {
         $manager = User::create([
             'nama' => 'Manajer Stock Alert',
@@ -110,8 +209,8 @@ class ExampleTest extends TestCase
         Bahan::create([
             'nama_bahan' => 'Bahan Hampir Habis',
             'satuan_dasar' => 'pcs',
-            'stok' => 2,
-            'batas_minimum' => 2,
+            'stok' => 49,
+            'batas_minimum' => 50,
             'harga_per_satuan' => 500,
         ]);
 
@@ -148,6 +247,7 @@ class ExampleTest extends TestCase
         $this->put(route('manajer.bahan.update', $bahan->id_bahan), [
             'nama_bahan' => 'Susu UHT',
             'satuan_dasar' => 'ml',
+            'stok' => 9,
             'batas_minimum' => 10,
         ])->assertRedirect();
         $this->assertSame(10.0, (float) $bahan->fresh()->batas_minimum);
@@ -163,6 +263,7 @@ class ExampleTest extends TestCase
         $this->put(route('manajer.bahan.update', $bahan->id_bahan), [
             'nama_bahan' => 'Susu UHT',
             'satuan_dasar' => 'ml',
+            'stok' => 9,
             'batas_minimum' => 9,
         ])->assertRedirect();
         $this->assertSame(9.0, (float) $bahan->fresh()->batas_minimum);
@@ -827,6 +928,44 @@ class ExampleTest extends TestCase
             $this->call($method, route($routeName, $parameters))
                 ->assertForbidden();
         }
+    }
+
+    public function test_manager_can_open_a_menu_recipe_by_clicking_its_name(): void
+    {
+        $manager = User::create([
+            'nama' => 'Manajer Resep',
+            'username' => 'manajer-resep',
+            'password' => 'password123',
+            'role' => 'Manajer',
+        ]);
+        $menu = Menu::create([
+            'nama_menu' => 'Espresso',
+            'kategori' => 'Minuman',
+            'harga_jual' => 18000,
+            'is_aktif' => true,
+        ]);
+        $bahan = Bahan::create([
+            'nama_bahan' => 'Biji Kopi',
+            'satuan_dasar' => 'g',
+            'stok' => 100,
+            'batas_minimum' => 50,
+        ]);
+        Resep::create([
+            'id_menu' => $menu->id_menu,
+            'id_bahan' => $bahan->id_bahan,
+            'takaran' => 18,
+        ]);
+
+        $this->actingAs($manager)
+            ->get(route('manajer.menu.index'))
+            ->assertOk()
+            ->assertSee(route('manajer.resep.index', ['id_menu' => $menu->id_menu]), false);
+
+        $this->get(route('manajer.resep.index', ['id_menu' => $menu->id_menu]))
+            ->assertOk()
+            ->assertSeeText('Resep Espresso')
+            ->assertSeeText('Biji Kopi')
+            ->assertSeeText('100,00 g');
     }
 
     private function createCashierMenuAndIngredient(float $stock = 100, float $takaran = 10): array

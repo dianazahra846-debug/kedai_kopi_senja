@@ -83,6 +83,15 @@ cd mobile
 
 Hasil build tersedia di `mobile/app/build/outputs/apk/debug/app-debug.apk`. APK yang disertakan merupakan build debug.
 
+### Akun dan pesanan pelanggan
+
+- Pelanggan dapat mendaftar sendiri dengan nama, nomor HP, dan password. Nomor HP harus terdiri dari **10–15 digit angka ASCII**, tanpa huruf, spasi, tanda `+`, atau tanda baca; angka nol di depan diperbolehkan. Nomor HP harus unik di seluruh akun. Password dan konfirmasinya minimal 8 karakter.
+- Pelanggan masuk menggunakan nomor HP dan password, dapat mengganti password dari menu Akun, dan dapat keluar melalui tombol Keluar setelah mengonfirmasi peringatan.
+- Jika lupa password, pelanggan meminta kasir melakukan reset. Kasir memberikan password sementara; login berikutnya hanya mengizinkan pelanggan mengganti password sebelum membuka fitur lain.
+- Pelanggan dapat memesan untuk meja 1–10 dengan pembayaran Tunai atau QRIS. Metode pembayaran hanya dicatat, bukan diproses. Validasi menu, resep, harga, dan stok memakai service transaksi yang sama dengan pesanan kasir.
+- Satu pelanggan hanya boleh memiliki satu pesanan berstatus Baru dalam satu waktu. Pesanan pelanggan tidak bisa dibatalkan dari APK; tunggu kasir memprosesnya. Setelah status berubah dari Baru, pelanggan dapat membuat pesanan baru.
+- Daftar pesanan dan struk dibatasi ke akun pelanggan yang sedang masuk. Pelanggan tidak dapat membuka pesanan akun lain.
+
 ## Pengelolaan Pesanan Kasir
 
 Kasir dapat menambah dan melihat pesanan, mengedit pesanan berstatus `Baru` atau `Diproses`, melanjutkan status secara berurutan, serta membatalkan pesanan hanya saat status `Baru`. Pembatalan mengembalikan stok dan mempertahankan riwayat/struk dengan status `Dibatalkan`. Manajer tidak mendapat akses untuk mengubah pesanan.

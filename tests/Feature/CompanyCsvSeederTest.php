@@ -15,9 +15,14 @@ class CompanyCsvSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_company_csv_catalog_is_imported_with_normalized_units_and_skips_unlisted_recipe_ingredients(): void
+    public function test_company_csv_catalog_imports_every_menu_recipe_using_available_ingredients(): void
     {
         $this->seed();
+        $this->assertDatabaseHas('users', [
+            'username' => 'kasir',
+            'nama' => 'Kasir',
+        ]);
+        $this->assertDatabaseMissing('users', ['nama' => 'Sari (Kasir)']);
         $susuAwal = Bahan::where('kode_bahan', 'BHN-003')->firstOrFail();
         $this->assertSame(300.0, (float) $susuAwal->stok);
         $this->assertSame('ml', $susuAwal->satuan_dasar);
@@ -29,13 +34,13 @@ class CompanyCsvSeederTest extends TestCase
         $this->assertDatabaseCount('kategori_menus', 2);
         $this->assertDatabaseCount('bahans', 20);
         $this->assertDatabaseCount('menus', 14);
-        $this->assertDatabaseCount('reseps', 53);
+        $this->assertDatabaseCount('reseps', 63);
 
         $arabika = Bahan::where('kode_bahan', 'BHN-001')->firstOrFail();
         $this->assertSame('g', $arabika->satuan_dasar);
         $this->assertSame(4321.0, (float) $arabika->stok);
         $this->assertSame(180.0, (float) $arabika->harga_per_satuan);
-        $this->assertSame(0.0, (float) $arabika->batas_minimum);
+        $this->assertSame(50.0, (float) $arabika->batas_minimum);
 
         $susuUht = Bahan::where('kode_bahan', 'BHN-003')->firstOrFail();
         $this->assertSame('ml', $susuUht->satuan_dasar);
@@ -51,12 +56,9 @@ class CompanyCsvSeederTest extends TestCase
 
         $this->assertDatabaseMissing('bahans', ['nama_bahan' => 'Susu oat']);
         $this->assertDatabaseMissing('bahans', ['nama_bahan' => 'Sirup vanila']);
-        $this->assertSame(0, Resep::whereIn('id_menu', [
-            Menu::where('kode_menu', 'MNU-003')->value('id_menu'),
-            Menu::where('kode_menu', 'MNU-007')->value('id_menu'),
-        ])->count());
+        $this->assertSame(0, Menu::whereDoesntHave('reseps')->count());
 
-        $this->actingAs(User::where('role', 'Kasir')->firstOrFail())
+        $response = $this->actingAs(User::where('role', 'Kasir')->firstOrFail())
             ->post(route('kasir.pesanan.store'), [
                 'no_meja' => 1,
                 'metode_bayar' => 'Tunai',
@@ -64,8 +66,13 @@ class CompanyCsvSeederTest extends TestCase
                     'id_menu' => Menu::where('kode_menu', 'MNU-003')->value('id_menu'),
                     'jumlah' => 1,
                 ]],
-            ])
-            ->assertSessionHasErrors('pesanan');
+            ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('detail_pesanans', [
+            'id_menu' => Menu::where('kode_menu', 'MNU-003')->value('id_menu'),
+            'jumlah' => 1,
+        ]);
     }
 
     public function test_seeding_with_existing_orders_preserves_their_menu_recipes(): void

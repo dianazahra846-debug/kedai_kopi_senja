@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Manajer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bahan;
+use Carbon\Carbon;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,11 +16,11 @@ class BahanController extends Controller
     {
         $query = Bahan::query();
         if ($request->filled('cari')) {
-            $query->where('nama_bahan', 'like', '%' . $request->cari . '%');
+            $query->where('nama_bahan', 'like', '%'.$request->cari.'%');
         }
         $bahans = $query->orderBy('nama_bahan')->get();
         $bahanMenipis = $bahans->filter(
-            static fn (Bahan $bahan): bool => (float) $bahan->stok <= (float) $bahan->batas_minimum
+            static fn (Bahan $bahan): bool => (float) $bahan->stok < (float) $bahan->batas_minimum
         );
 
         return view('manajer.bahan.index', compact('bahans', 'bahanMenipis'));
@@ -53,9 +54,10 @@ class BahanController extends Controller
     public function update(Request $request, $id)
     {
         $bahan = Bahan::findOrFail($id);
-        $request->validate([
+        $validated = $request->validate([
             'nama_bahan' => 'required|string|max:100',
             'satuan_dasar' => 'required|in:g,ml,pcs',
+            'stok' => 'required|numeric|min:0',
             'batas_minimum' => 'required|numeric|min:0',
         ]);
         $namaBersih = trim($request->nama_bahan);
@@ -78,7 +80,8 @@ class BahanController extends Controller
         $bahan->update([
             'nama_bahan' => $namaBersih,
             'satuan_dasar' => $request->satuan_dasar,
-            'batas_minimum' => $request->batas_minimum,
+            'stok' => $validated['stok'],
+            'batas_minimum' => $validated['batas_minimum'],
         ]);
 
         return back()->with('success', 'Data bahan berhasil diubah.');
@@ -156,7 +159,7 @@ class BahanController extends Controller
     {
         $terakhir = Bahan::max('harga_diperbarui_pada');
         $infoWaktu = $terakhir
-            ? \Carbon\Carbon::parse($terakhir)->format('d M Y, H:i')
+            ? Carbon::parse($terakhir)->format('d M Y, H:i')
             : 'belum pernah diperbarui';
 
         return back()->with(

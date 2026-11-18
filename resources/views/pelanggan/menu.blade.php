@@ -5,6 +5,15 @@
 @section('content')
     <h1>Pesan Menu</h1>
     <p class="muted">Pilih menu dan jumlah porsi. Harga yang tampil disimpan pada pesanan saat dibuat.</p>
+    @if($pesananAktif)
+        <section class="card">
+            <h2>Pesanan Baru Anda masih aktif</h2>
+            <p>Anda hanya dapat memiliki satu pesanan berstatus Baru. Tunggu kasir memproses pesanan ini sebelum membuat pesanan berikutnya.</p>
+            <a class="button" href="{{ route('pelanggan.pesanan.show', $pesananAktif->id_pesanan) }}">
+                Pantau {{ $pesananAktif->kode_pesanan }}
+            </a>
+        </section>
+    @else
     <form action="{{ route('pelanggan.pesanan.store') }}" method="POST">
         @csrf
         <div class="grid two">
@@ -53,4 +62,5 @@
 
         <button type="submit" class="full">Buat Pesanan</button>
     </form>
+    @endif
 @endsection

@@ -33,7 +33,9 @@
                 Cari Pesanan
             </label>
 
-            <input type="text"
+            <input type="search"
+                   id="live-search"
+                   data-live-search
                    name="cari"
                    value="{{ request('cari') }}"
                    placeholder="Nomor pesanan atau meja"

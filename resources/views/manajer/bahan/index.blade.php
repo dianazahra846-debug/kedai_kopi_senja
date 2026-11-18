@@ -12,7 +12,7 @@
         <div class="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-950">
             <h3 class="font-bold">Peringatan: {{ $bahanMenipis->count() }} bahan menipis atau habis</h3>
             <p class="mt-1 text-sm">
-                {{ $bahanMenipis->map(fn ($bahan) => $bahan->nama_bahan)->implode(', ') }}
+                {{ $bahanMenipis->map(fn ($bahan) => $bahan->nama_bahan . ' (' . number_format((float) $bahan->stok, 2, ',', '.') . ' ' . $bahan->satuan_dasar . ')')->implode(', ') }}
             </p>
         </div>
     @endif
@@ -46,7 +46,7 @@
 
             <label class="text-sm font-medium text-stone-700">
                 Batas minimum
-                <input type="number" name="batas_minimum" value="{{ old('batas_minimum', 0) }}"
+                <input type="number" name="batas_minimum" value="{{ old('batas_minimum', 50) }}"
                        min="0" step="0.01" required
                        class="mt-2 w-full rounded-lg border border-stone-300 px-3 py-2">
             </label>
@@ -65,7 +65,7 @@
             <h3 class="text-lg font-bold text-stone-800">Daftar Bahan ({{ $bahans->count() }})</h3>
 
             <form action="{{ route('manajer.bahan.index') }}" method="GET" class="flex gap-2">
-                <input type="search" name="cari" value="{{ request('cari') }}"
+                <input type="search" id="live-search" data-live-search name="cari" value="{{ request('cari') }}"
                        placeholder="Cari nama bahan"
                        class="rounded-lg border border-stone-300 px-3 py-2">
                 <button type="submit"
@@ -92,7 +92,7 @@
                         <tr>
                             <td class="p-4 font-medium text-stone-800">
                                 {{ $bahan->nama_bahan }}
-                                @if((float) $bahan->stok <= (float) $bahan->batas_minimum)
+                                @if((float) $bahan->stok < (float) $bahan->batas_minimum)
                                     <span class="ml-2 rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-900">
                                         Menipis
                                     </span>
@@ -116,6 +116,11 @@
                                                 <option value="{{ $satuan }}" @selected($bahan->satuan_dasar === $satuan)>{{ $satuan }}</option>
                                             @endforeach
                                         </select>
+                                        <label class="text-xs text-stone-600">Stok saat ini ({{ $bahan->satuan_dasar }})
+                                            <input type="number" name="stok" value="{{ $bahan->stok }}"
+                                                   min="0" step="0.01" required
+                                                   class="mt-1 w-full rounded border border-stone-300 px-2 py-1">
+                                        </label>
                                         <label class="text-xs text-stone-600">Batas minimum ({{ $bahan->satuan_dasar }})
                                             <input type="number" name="batas_minimum" value="{{ $bahan->batas_minimum }}"
                                                    min="0" step="0.01" required

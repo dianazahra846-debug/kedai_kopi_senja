@@ -17,6 +17,8 @@
 </head>
 <body>
     <main>
+        <img src="{{ asset('images/kedai-kopi-senja.png') }}" alt="Logo Kedai Kopi Senja"
+             style="display:block;width:96px;height:96px;object-fit:cover;border-radius:14px;margin:0 auto 16px">
         <h1>Kedai Kopi Senja</h1>
         <p>Buat akun pelanggan untuk memesan.</p>
         @if($errors->any())
@@ -25,7 +27,7 @@
         <form action="{{ route('pelanggan.register.post') }}" method="POST">
             @csrf
             <label>Nama<input name="nama" value="{{ old('nama') }}" maxlength="100" required autocomplete="name"></label>
-            <label>Nomor HP<input name="no_hp" value="{{ old('no_hp') }}" inputmode="numeric" required autocomplete="tel"></label>
+            <label>Nomor HP<input name="no_hp" value="{{ old('no_hp') }}" inputmode="numeric" maxlength="15" pattern="[0-9]{10,15}" required autocomplete="tel"></label>
             <label>Password<input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
             <label>Konfirmasi password<input type="password" name="password_confirmation" minlength="8" required autocomplete="new-password"></label>
             <button type="submit">Daftar</button>

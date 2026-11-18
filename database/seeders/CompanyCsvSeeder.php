@@ -79,7 +79,7 @@ class CompanyCsvSeeder extends Seeder
                 'kode_bahan' => $row['kode'],
                 'nama_bahan' => $row['nama_bahan'],
                 'satuan_dasar' => $satuan,
-                'batas_minimum' => 0,
+                'batas_minimum' => $isNew ? 50 : $bahan->batas_minimum,
                 'harga_per_satuan' => round($hargaPerSatuan / $faktorKonversi, 2),
                 'harga_diperbarui_pada' => now(),
             ]);
@@ -184,7 +184,12 @@ class CompanyCsvSeeder extends Seeder
         $menuIdsWithoutOrders = array_values(array_diff($menuIds, $menuIdsWithOrders));
         Resep::whereIn('id_menu', $menuIdsWithoutOrders)->delete();
 
-        $protectedMenuIds = array_flip($menuIdsWithOrders);
+        $menuIdsWithRecipes = Resep::whereIn('id_menu', $menuIds)
+            ->distinct()
+            ->pluck('id_menu')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
+        $protectedMenuIds = array_flip(array_intersect($menuIdsWithOrders, $menuIdsWithRecipes));
         $warnedMenuIds = [];
 
         foreach ($rows as $row) {

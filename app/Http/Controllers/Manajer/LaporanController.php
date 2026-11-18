@@ -43,7 +43,7 @@ class LaporanController extends Controller
     public function bahanMenipis()
     {
         $totalBahan = Bahan::count();
-        $bahanMenipis = Bahan::whereColumn('stok', '<=', 'batas_minimum')->orderBy('nama_bahan')->get();
+        $bahanMenipis = Bahan::whereColumn('stok', '<', 'batas_minimum')->orderBy('nama_bahan')->get();
 
         return view('manajer.laporan.bahan-menipis', compact('bahanMenipis', 'totalBahan'));
     }

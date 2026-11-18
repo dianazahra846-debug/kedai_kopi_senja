@@ -21,6 +21,16 @@ class PesananService
         array $items
     ): Pesanan {
         return DB::transaction(function () use ($user, $noMeja, $metodeBayar, $items) {
+            if ($user->role === 'Pelanggan') {
+                $user = User::whereKey($user->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($user->pesanans()->where('status', 'Baru')->exists()) {
+                    throw new Exception('Anda masih memiliki pesanan berstatus Baru. Tunggu kasir memproses pesanan tersebut sebelum memesan lagi.');
+                }
+            }
+
             $items = collect($items)->map(fn (array $item) => [
                 'id_menu' => (int) ($item['id_menu'] ?? 0),
                 'jumlah' => (int) ($item['jumlah'] ?? 0),

@@ -6,17 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard') - Kedai Kopi Senja</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-stone-100 min-h-screen">
+<body class="staff-theme bg-stone-100 min-h-screen">
 
     <div class="min-h-screen flex flex-col">
 
         <!-- Header -->
         <header class="bg-amber-950 text-white px-6 py-4 flex justify-between items-center">
-            <div>
+            <div class="flex items-center gap-3">
+                <img src="{{ asset('images/kedai-kopi-senja.png') }}" alt=""
+                     class="h-12 w-12 rounded-lg object-cover">
+                <div>
                 <h1 class="text-xl font-bold">☕ Kedai Kopi Senja</h1>
                 <p class="text-xs text-amber-200">Sistem Manajemen Kedai Kopi</p>
+                </div>
             </div>
 
             <div class="flex items-center gap-4">
@@ -27,7 +31,8 @@
                     </p>
                 </div>
 
-                <form action="{{ route('logout') }}" method="POST">
+                <form action="{{ route('logout') }}" method="POST"
+                      data-confirm="Yakin ingin keluar dari akun Anda?">
                     @csrf
                     <button type="submit"
                         class="bg-amber-800 hover:bg-amber-700 px-4 py-2 rounded-lg text-sm">
