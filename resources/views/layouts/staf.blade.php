@@ -57,6 +57,11 @@
                     </a>
 
                     @if(auth()->user()->role === 'Manajer')
+                        <a href="{{ route('manajer.import-csv.index') }}"
+                           class="block p-3 rounded-lg hover:bg-amber-50">
+                            Import CSV Menu & Bahan
+                        </a>
+
                         <a href="{{ route('manajer.bahan.index') }}"
                            class="block p-3 rounded-lg hover:bg-amber-50">
                             Kelola Bahan

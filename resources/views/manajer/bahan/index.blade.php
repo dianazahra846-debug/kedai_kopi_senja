@@ -103,32 +103,42 @@
                             <td class="p-4">{{ number_format((float) $bahan->batas_minimum, 2, ',', '.') }}</td>
                             <td class="p-4">Rp {{ number_format((float) $bahan->harga_per_satuan, 0, ',', '.') }}</td>
                             <td class="p-4">
-                                <details>
-                                    <summary class="cursor-pointer font-semibold text-amber-900">Ubah</summary>
-                                    <form action="{{ route('manajer.bahan.update', $bahan->id_bahan) }}" method="POST"
-                                          class="mt-3 grid min-w-64 gap-2">
+                                <div class="grid gap-3">
+                                    <details>
+                                        <summary class="cursor-pointer font-semibold text-amber-900">Ubah</summary>
+                                        <form action="{{ route('manajer.bahan.update', $bahan->id_bahan) }}" method="POST"
+                                              class="mt-3 grid min-w-64 gap-2">
+                                            @csrf
+                                            @method('PUT')
+                                            <input name="nama_bahan" value="{{ $bahan->nama_bahan }}" required maxlength="100"
+                                                   class="rounded border border-stone-300 px-2 py-1">
+                                            <select name="satuan_dasar" required class="rounded border border-stone-300 px-2 py-1">
+                                                @foreach(['g', 'ml', 'pcs'] as $satuan)
+                                                    <option value="{{ $satuan }}" @selected($bahan->satuan_dasar === $satuan)>{{ $satuan }}</option>
+                                                @endforeach
+                                            </select>
+                                            <label class="text-xs text-stone-600">Stok saat ini ({{ $bahan->satuan_dasar }})
+                                                <input type="number" name="stok" value="{{ $bahan->stok }}"
+                                                       min="0" step="0.01" required
+                                                       class="mt-1 w-full rounded border border-stone-300 px-2 py-1">
+                                            </label>
+                                            <label class="text-xs text-stone-600">Batas minimum ({{ $bahan->satuan_dasar }})
+                                                <input type="number" name="batas_minimum" value="{{ $bahan->batas_minimum }}"
+                                                       min="0" step="0.01" required
+                                                       class="mt-1 w-full rounded border border-stone-300 px-2 py-1">
+                                            </label>
+                                            <button class="rounded bg-amber-900 px-3 py-2 text-white">Simpan</button>
+                                        </form>
+                                    </details>
+                                    <form action="{{ route('manajer.bahan.destroy', $bahan->id_bahan) }}" method="POST"
+                                          onsubmit="return confirm('Yakin ingin menghapus bahan ini?')">
                                         @csrf
-                                        @method('PUT')
-                                        <input name="nama_bahan" value="{{ $bahan->nama_bahan }}" required maxlength="100"
-                                               class="rounded border border-stone-300 px-2 py-1">
-                                        <select name="satuan_dasar" required class="rounded border border-stone-300 px-2 py-1">
-                                            @foreach(['g', 'ml', 'pcs'] as $satuan)
-                                                <option value="{{ $satuan }}" @selected($bahan->satuan_dasar === $satuan)>{{ $satuan }}</option>
-                                            @endforeach
-                                        </select>
-                                        <label class="text-xs text-stone-600">Stok saat ini ({{ $bahan->satuan_dasar }})
-                                            <input type="number" name="stok" value="{{ $bahan->stok }}"
-                                                   min="0" step="0.01" required
-                                                   class="mt-1 w-full rounded border border-stone-300 px-2 py-1">
-                                        </label>
-                                        <label class="text-xs text-stone-600">Batas minimum ({{ $bahan->satuan_dasar }})
-                                            <input type="number" name="batas_minimum" value="{{ $bahan->batas_minimum }}"
-                                                   min="0" step="0.01" required
-                                                   class="mt-1 w-full rounded border border-stone-300 px-2 py-1">
-                                        </label>
-                                        <button class="rounded bg-amber-900 px-3 py-2 text-white">Simpan</button>
+                                        @method('DELETE')
+                                        <button type="submit" class="font-semibold text-red-700 hover:text-red-900">
+                                            Hapus
+                                        </button>
                                     </form>
-                                </details>
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -142,4 +152,7 @@
             </table>
         </div>
     </div>
+    <p class="mt-3 text-sm text-stone-500">
+        Bahan hanya dapat dihapus jika stoknya kosong dan belum digunakan dalam resep atau riwayat stok.
+    </p>
 @endsection

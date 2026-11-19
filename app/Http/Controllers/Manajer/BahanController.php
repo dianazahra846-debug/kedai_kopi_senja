@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Bahan;
 use Carbon\Carbon;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -85,6 +86,29 @@ class BahanController extends Controller
         ]);
 
         return back()->with('success', 'Data bahan berhasil diubah.');
+    }
+
+    public function destroy(int $id): RedirectResponse
+    {
+        $bahan = Bahan::findOrFail($id);
+
+        if ((float) $bahan->stok > 0) {
+            return back()->withErrors([
+                'bahan' => 'Bahan masih memiliki stok. Habiskan atau sesuaikan stok sebelum menghapusnya.',
+            ]);
+        }
+
+        if ($bahan->reseps()->exists()
+            || $bahan->stokMasuks()->exists()
+            || $bahan->penyesuaianStoks()->exists()) {
+            return back()->withErrors([
+                'bahan' => 'Bahan masih dipakai dalam resep atau memiliki riwayat stok, sehingga tidak dapat dihapus.',
+            ]);
+        }
+
+        $bahan->delete();
+
+        return back()->with('success', 'Bahan berhasil dihapus.');
     }
 
     // Halaman Harga Bahan & Sinkronisasi Supplier (Wireframe M08a & M08b)

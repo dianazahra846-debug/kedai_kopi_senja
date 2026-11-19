@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Kasir\PesananKasirController;
 use App\Http\Controllers\Kasir\ResetPasswordController;
 use App\Http\Controllers\Manajer\BahanController;
+use App\Http\Controllers\Manajer\CsvImportController;
 use App\Http\Controllers\Manajer\LaporanController;
 use App\Http\Controllers\Manajer\MenuController;
 use App\Http\Controllers\Manajer\ResepController;
@@ -59,10 +60,15 @@ Route::middleware(['auth', 'role:Manajer'])
     ->name('manajer.')
     ->group(function () {
 
+        // Import CSV katalog
+        Route::get('/import-csv', [CsvImportController::class, 'index'])->name('import-csv.index');
+        Route::post('/import-csv', [CsvImportController::class, 'store'])->name('import-csv.store');
+
         // Bahan dan Supplier
         Route::get('/bahan', [BahanController::class, 'index'])->name('bahan.index');
         Route::post('/bahan', [BahanController::class, 'store'])->name('bahan.store');
         Route::put('/bahan/{id}', [BahanController::class, 'update'])->name('bahan.update');
+        Route::delete('/bahan/{id}', [BahanController::class, 'destroy'])->name('bahan.destroy');
 
         Route::get('/harga-bahan', [BahanController::class, 'hargaSupplier'])->name('harga-bahan');
         Route::post('/harga-bahan/sinkron', [BahanController::class, 'sinkronHarga'])->name('harga-bahan.sinkron');

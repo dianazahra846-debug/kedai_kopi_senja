@@ -40,6 +40,11 @@ class Bahan extends Model
         );
     }
 
+    public function stokMasuks(): HasMany
+    {
+        return $this->hasMany(StokMasuk::class, 'id_bahan', 'id_bahan');
+    }
+
     public function penyesuaianStoks(): HasMany
     {
         return $this->hasMany(PenyesuaianStok::class, 'id_bahan', 'id_bahan');

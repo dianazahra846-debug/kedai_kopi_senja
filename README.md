@@ -179,6 +179,7 @@ Semua password data demo adalah password uji. Ganti password untuk penggunaan ny
 | Seeder akun dan pemanggil katalog | `database/seeders/DatabaseSeeder.php` |
 | Impor katalog CSV | `database/seeders/CompanyCsvSeeder.php` |
 | Data awal CSV | `database/seeders/data/*.csv` |
+| Import katalog dari dashboard | `app/Services/CsvCatalogImporter.php`, halaman `resources/views/manajer/import-csv/index.blade.php` |
 | Sumber Android/APK | `mobile/`; APK siap pasang `apk/KedaiKopiSenja.apk` |
 | ERD | `docs/erd/erd.svg` |
 | Pengujian fitur | `tests/Feature/` |
@@ -208,6 +209,7 @@ Hal-hal yang ditandai sebagai keputusan pengguna pada rancangan, beserta keputus
 - **Edit pesanan:** pelanggan tidak memiliki fasilitas edit pesanan; kasir dapat mengedit pesanan berstatus `Baru` atau `Diproses`.
 - **Batal pesanan:** hanya kasir dan hanya saat `Baru`; stok dikembalikan dan pesanan dipertahankan sebagai `Dibatalkan`.
 - **Penyesuaian stok:** penambahan atau pengurangan wajib dicatat sebagai `Opname` atau `Rusak`, dengan alasan yang wajib diisi.
+- **Hapus bahan:** hanya bahan dengan stok kosong dan tanpa resep, pembelian, atau riwayat penyesuaian stok yang dapat dihapus; catatan pesanan lama tetap menyimpan snapshot pemakaian bahannya.
 
 ### Penanganan CSV yang belum rapi
 
@@ -222,6 +224,20 @@ CSV diperlakukan sebagai data perusahaan, bukan dipaksa menjadi sempurna secara 
 7. Batas minimum data awal tidak tersedia di CSV; sistem memakai nilai minimum yang sudah ada atau nilai default yang ditentukan seeder.
 
 Keputusan ini menghindari hilangnya stok asli atau membuat data bahan palsu. Kekeliruan CSV penting sebaiknya diperbaiki di sumber CSV, kemudian jalankan ulang seeder.
+
+### Import CSV dari dashboard manajer
+
+Manajer dapat membuka **Import CSV Menu & Bahan** dari sidebar dashboard. Pilih jenis katalog dan unggah file `.csv` maksimal 5 MB. File harus memiliki header berikut (urutan kolom boleh berbeda):
+
+```csv
+kode,nama_menu,kategori,harga_jual
+```
+
+```csv
+kode,nama_bahan,stok_awal,satuan,harga_per_satuan
+```
+
+Impor memeriksa seluruh baris terlebih dahulu dan membatalkan semua perubahan jika ada baris yang tidak valid. Kode atau nama yang sudah terdaftar akan dipakai untuk memperbarui data yang cocok. Untuk bahan yang sudah ada, stok berjalan tidak ditimpa; nilai `stok_awal` hanya digunakan saat membuat bahan baru. Satuan `kg`/`liter` dikonversi ke `g`/`ml`. Impor menu tidak mengimpor resep; resep perlu dikelola terpisah dari halaman Kelola Resep.
 
 ## Lembar Self-check
 
