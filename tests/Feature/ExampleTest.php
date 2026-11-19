@@ -121,8 +121,8 @@ class ExampleTest extends TestCase
             'status' => 'Selesai',
             'subtotal' => 18000,
             'service' => 900,
-            'pajak' => 1890,
-            'total' => 20790,
+            'pajak' => 1800,
+            'total' => 19800,
         ]);
         DetailPesanan::create([
             'id_pesanan' => $pesanan->id_pesanan,
@@ -507,8 +507,8 @@ class ExampleTest extends TestCase
             'id_user' => $cashier->id_user,
             'subtotal' => 20000,
             'service' => 1000,
-            'pajak' => 2100,
-            'total' => 23100,
+            'pajak' => 2000,
+            'total' => 23000,
         ]);
         $this->assertDatabaseHas('detail_pesanans', [
             'id_pesanan' => 1,
@@ -588,8 +588,8 @@ class ExampleTest extends TestCase
             'id_pesanan' => 1,
             'subtotal' => 32000,
             'service' => 1600,
-            'pajak' => 3360,
-            'total' => 36960,
+            'pajak' => 3200,
+            'total' => 36800,
         ]);
         $this->assertSame(5.0, (float) $bahanBersama->fresh()->stok);
         $this->assertSame(17.0, (float) $bahanLain->fresh()->stok);
@@ -776,8 +776,8 @@ class ExampleTest extends TestCase
             'metode_bayar' => 'QRIS',
             'subtotal' => 30000,
             'service' => 1500,
-            'pajak' => 3150,
-            'total' => 34650,
+            'pajak' => 3000,
+            'total' => 34500,
             'status' => 'Baru',
         ]);
         $this->assertDatabaseHas('detail_pesanans', [

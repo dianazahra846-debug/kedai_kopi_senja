@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Manajer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bahan;
+use App\Models\PenyesuaianStok;
 use App\Models\StokMasuk;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class StokMasukController extends Controller
 {
@@ -15,8 +17,12 @@ class StokMasukController extends Controller
     {
         $bahans = Bahan::orderBy('nama_bahan')->get();
         $riwayats = StokMasuk::with('bahan')->orderByDesc('tanggal')->orderByDesc('id_stok_masuk')->get();
+        $penyesuaians = PenyesuaianStok::with(['bahan', 'user'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id_penyesuaian')
+            ->get();
 
-        return view('manajer.stok-masuk.index', compact('bahans', 'riwayats'));
+        return view('manajer.stok-masuk.index', compact('bahans', 'riwayats', 'penyesuaians'));
     }
 
     public function store(Request $request)
@@ -47,5 +53,48 @@ class StokMasukController extends Controller
         });
 
         return back()->with('success', 'Pembelian berhasil dicatat dan stok bahan bertambah.');
+    }
+
+    public function storePenyesuaian(Request $request)
+    {
+        $validated = $request->validate([
+            'id_bahan' => 'required|exists:bahans,id_bahan',
+            'jenis' => 'required|in:Rusak,Opname',
+            'arah' => 'nullable|required_if:jenis,Opname|in:Tambah,Kurang',
+            'jumlah' => 'required|numeric|gt:0',
+            'alasan' => 'required|string|max:500',
+        ]);
+
+        if ($validated['jenis'] === 'Rusak' && ($validated['arah'] ?? 'Kurang') !== 'Kurang') {
+            return back()
+                ->withErrors(['arah' => 'Penyesuaian bahan rusak hanya dapat mengurangi stok.'])
+                ->withInput();
+        }
+
+        $arah = $validated['jenis'] === 'Rusak' ? 'Kurang' : $validated['arah'];
+        $perubahan = (float) $validated['jumlah'] * ($arah === 'Tambah' ? 1 : -1);
+
+        DB::transaction(function () use ($validated, $perubahan): void {
+            $bahan = Bahan::whereKey($validated['id_bahan'])->lockForUpdate()->firstOrFail();
+            $stokBaru = round((float) $bahan->stok + $perubahan, 2);
+
+            if ($stokBaru < 0) {
+                throw ValidationException::withMessages([
+                    'jumlah' => "Stok {$bahan->nama_bahan} tidak cukup untuk pengurangan tersebut.",
+                ]);
+            }
+
+            PenyesuaianStok::create([
+                'id_bahan' => $bahan->id_bahan,
+                'id_user' => Auth::id(),
+                'jenis' => $validated['jenis'],
+                'perubahan' => $perubahan,
+                'alasan' => $validated['alasan'],
+            ]);
+
+            $bahan->update(['stok' => $stokBaru]);
+        });
+
+        return back()->with('success', 'Penyesuaian stok berhasil dicatat dan stok bahan diperbarui.');
     }
 }

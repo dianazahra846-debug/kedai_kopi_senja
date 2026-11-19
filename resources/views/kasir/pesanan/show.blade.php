@@ -102,6 +102,14 @@
                         <tr>
                             <td class="p-4 font-medium text-stone-800">
                                 {{ $detail->menu->nama_menu ?? 'Menu tidak ditemukan' }}
+                                @if($detail->ukuran)
+                                    <span class="text-stone-500">({{ $detail->ukuran }})</span>
+                                @endif
+                                @if((float) $detail->diskon_item > 0)
+                                    <span class="block text-xs font-normal text-green-700">
+                                        Diskon Happy Hour: -Rp {{ number_format((float) $detail->diskon_item, 0, ',', '.') }}
+                                    </span>
+                                @endif
                             </td>
 
                             <td class="p-4">
@@ -157,6 +165,22 @@
                         Rp {{ number_format($pesanan->subtotal, 0, ',', '.') }}
                     </span>
                 </div>
+
+                @if((float) $pesanan->diskon > 0)
+                    <div class="flex justify-between">
+                        <span class="text-stone-500">Diskon Happy Hour (20%)</span>
+                        <span class="font-medium text-green-700">
+                            -Rp {{ number_format((float) $pesanan->diskon, 0, ',', '.') }}
+                        </span>
+                    </div>
+
+                    <div class="flex justify-between">
+                        <span class="text-stone-500">Subtotal setelah diskon</span>
+                        <span class="font-medium">
+                            Rp {{ number_format((float) $pesanan->subtotal - (float) $pesanan->diskon, 0, ',', '.') }}
+                        </span>
+                    </div>
+                @endif
 
                 <div class="flex justify-between">
                     <span class="text-stone-500">Service</span>
@@ -284,8 +308,11 @@
                 @foreach($pesanan->detailPesanans as $detail)
                     <tr>
                         <td>
-                            {{ $detail->menu->nama_menu ?? 'Menu tidak ditemukan' }}
+                            {{ $detail->menu->nama_menu ?? 'Menu tidak ditemukan' }}@if($detail->ukuran) ({{ $detail->ukuran }})@endif
                             <small>Rp {{ number_format($detail->harga_satuan, 0, ',', '.') }} / item</small>
+                            @if((float) $detail->diskon_item > 0)
+                                <small>Diskon Happy Hour: -Rp {{ number_format((float) $detail->diskon_item, 0, ',', '.') }}</small>
+                            @endif
                         </td>
                         <td>{{ $detail->jumlah }}</td>
                         <td>Rp {{ number_format($detail->subtotal_item, 0, ',', '.') }}</td>
@@ -296,6 +323,10 @@
 
         <div class="receipt-totals">
             <div><span>Subtotal</span><span>Rp {{ number_format($pesanan->subtotal, 0, ',', '.') }}</span></div>
+            @if((float) $pesanan->diskon > 0)
+                <div><span>Diskon Happy Hour</span><span>-Rp {{ number_format((float) $pesanan->diskon, 0, ',', '.') }}</span></div>
+                <div><span>Subtotal setelah diskon</span><span>Rp {{ number_format((float) $pesanan->subtotal - (float) $pesanan->diskon, 0, ',', '.') }}</span></div>
+            @endif
             <div><span>Service</span><span>Rp {{ number_format($pesanan->service, 0, ',', '.') }}</span></div>
             <div><span>Pajak</span><span>Rp {{ number_format($pesanan->pajak, 0, ',', '.') }}</span></div>
             <div class="receipt-grand-total"><strong>Total</strong><strong>Rp {{ number_format($pesanan->total, 0, ',', '.') }}</strong></div>

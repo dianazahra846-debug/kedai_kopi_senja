@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Pesanan extends Model
 {
     protected $table = 'pesanans';
+
     protected $primaryKey = 'id_pesanan';
 
     protected $fillable = [
@@ -15,6 +16,7 @@ class Pesanan extends Model
         'metode_bayar',
         'status',
         'subtotal',
+        'diskon',
         'service',
         'pajak',
         'total',
@@ -33,7 +35,6 @@ class Pesanan extends Model
     // Format nomor pesanan 4 digit seperti pada wireframe (#0127)
     public function getKodePesananAttribute(): string
     {
-        return '#' . str_pad($this->id_pesanan, 4, '0', STR_PAD_LEFT);
+        return '#'.str_pad($this->id_pesanan, 4, '0', STR_PAD_LEFT);
     }
 }
-

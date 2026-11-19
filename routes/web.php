@@ -13,7 +13,7 @@ use App\Http\Controllers\Pelanggan\PesananPelangganController;
 use Illuminate\Support\Facades\Route;
 
 // HALAMAN AWAL WEBSITE
-Route::get('/', fn() => redirect()->route('login'));
+Route::get('/', fn () => redirect()->route('login'));
 
 // AUTHENTIKASI
 Route::middleware('guest')->group(function () {
@@ -82,6 +82,8 @@ Route::middleware(['auth', 'role:Manajer'])
         // Stok Masuk
         Route::get('/stok-masuk', [StokMasukController::class, 'index'])->name('stok-masuk.index');
         Route::post('/stok-masuk', [StokMasukController::class, 'store'])->name('stok-masuk.store');
+        Route::post('/stok-masuk/penyesuaian', [StokMasukController::class, 'storePenyesuaian'])
+            ->name('stok-masuk.penyesuaian');
 
         // Laporan
         Route::get('/laporan/penjualan', [LaporanController::class, 'penjualan'])->name('laporan.penjualan');

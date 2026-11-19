@@ -7,14 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 class DetailPesanan extends Model
 {
     protected $table = 'detail_pesanans';
+
     protected $primaryKey = 'id_detail';
 
     protected $fillable = [
         'id_pesanan',
         'id_menu',
         'jumlah',
+        'ukuran',
         'harga_satuan',
         'subtotal_item',
+        'diskon_item',
     ];
 
     public function pesanan()

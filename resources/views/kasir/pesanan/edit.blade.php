@@ -30,6 +30,7 @@
                             <thead class="bg-stone-50 text-stone-600">
                                 <tr>
                                     <th class="p-3">Menu</th>
+                                    <th class="p-3">Ukuran</th>
                                     <th class="p-3">Jumlah</th>
                                     <th class="p-3">Aksi</th>
                                 </tr>
@@ -41,7 +42,7 @@
                     <template id="menu-options">
                         <option value="">Pilih menu</option>
                         @foreach($menus as $menu)
-                            <option value="{{ $menu->id_menu }}">
+                            <option value="{{ $menu->id_menu }}" data-kategori="{{ $menu->kategori }}">
                                 {{ $menu->nama_menu }} — Rp {{ number_format($menu->harga_jual, 0, ',', '.') }}
                             </option>
                         @endforeach
@@ -104,15 +105,18 @@
             const initialItems = @js(old('items', $pesanan->detailPesanans->map(fn ($detail) => [
                 'id_menu' => $detail->id_menu,
                 'jumlah' => $detail->jumlah,
+                'ukuran' => $detail->ukuran ?? 'Regular',
             ])->values()));
 
             function addItem(item = {}) {
                 const index = list.children.length;
                 const row = document.createElement('tr');
                 const menuCell = document.createElement('td');
+                const ukuranCell = document.createElement('td');
                 const quantityCell = document.createElement('td');
                 const actionCell = document.createElement('td');
                 const menu = document.createElement('select');
+                const ukuran = document.createElement('select');
                 const quantity = document.createElement('input');
                 const remove = document.createElement('button');
 
@@ -121,6 +125,11 @@
                 menu.className = 'w-full rounded-lg border border-stone-300 p-2';
                 menu.innerHTML = options;
                 menu.value = String(item.id_menu || '');
+
+                ukuran.name = `items[${index}][ukuran]`;
+                ukuran.className = 'w-full rounded-lg border border-stone-300 p-2';
+                ukuran.innerHTML = '<option value="Regular">Regular</option><option value="Large">Large (+Rp 5.000)</option>';
+                ukuran.value = item.ukuran || 'Regular';
 
                 quantity.type = 'number';
                 quantity.name = `items[${index}][jumlah]`;
@@ -136,19 +145,37 @@
                 remove.addEventListener('click', function () {
                     row.remove();
                     Array.from(list.children).forEach(function (itemRow, newIndex) {
-                        itemRow.querySelector('select').name = `items[${newIndex}][id_menu]`;
+                        const selects = itemRow.querySelectorAll('select');
+                        selects[0].name = `items[${newIndex}][id_menu]`;
+                        selects[1].name = `items[${newIndex}][ukuran]`;
                         itemRow.querySelector('input').name = `items[${newIndex}][jumlah]`;
                     });
                 });
 
                 menuCell.className = 'p-3';
+                ukuranCell.className = 'p-3';
                 quantityCell.className = 'p-3';
                 actionCell.className = 'p-3';
                 menuCell.appendChild(menu);
                 quantityCell.appendChild(quantity);
                 actionCell.appendChild(remove);
-                row.append(menuCell, quantityCell, actionCell);
+                ukuranCell.appendChild(ukuran);
+                row.append(menuCell, ukuranCell, quantityCell, actionCell);
                 list.appendChild(row);
+
+                function updateUkuran() {
+                    const isMinuman = menu.selectedOptions[0]?.dataset.kategori?.trim().toLowerCase() === 'minuman';
+                    ukuranCell.hidden = !isMinuman;
+                    ukuran.disabled = !isMinuman;
+                    ukuran.required = isMinuman;
+
+                    if (!isMinuman) {
+                        ukuran.value = 'Regular';
+                    }
+                }
+
+                menu.addEventListener('change', updateUkuran);
+                updateUkuran();
             }
 
             initialItems.forEach(addItem);

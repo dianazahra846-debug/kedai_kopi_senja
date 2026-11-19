@@ -5,7 +5,7 @@
 @section('content')
     <div class="mb-7">
         <h2 class="text-2xl font-bold text-stone-800">Laporan Penjualan</h2>
-        <p class="mt-1 text-stone-500">Penjualan per menu dihitung dari harga yang tersimpan pada transaksi.</p>
+        <p class="mt-1 text-stone-500">Pendapatan per menu dihitung dari harga transaksi setelah diskon.</p>
     </div>
     <form method="GET" class="mb-6 flex flex-wrap items-end gap-3 rounded-xl bg-white p-5 shadow-sm">
         <label class="text-sm font-medium">Dari

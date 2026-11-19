@@ -50,12 +50,23 @@
                                     <option
                                         value="{{ $menu->id_menu }}"
                                         data-nama="{{ $menu->nama_menu }}"
-                                        data-harga="{{ $menu->harga_jual }}">
+                                        data-harga="{{ $menu->harga_jual }}"
+                                        data-kategori="{{ $menu->kategori }}">
                                         {{ $menu->nama_menu }} -
                                         Rp {{ number_format($menu->harga_jual, 0, ',', '.') }}
                                     </option>
                                 @endif
                             @endforeach
+                        </select>
+                    </div>
+
+                    <div id="ukuranContainer" class="hidden">
+                        <label class="block text-sm font-medium mb-2">
+                            Ukuran Minuman
+                        </label>
+                        <select id="ukuranMenu" class="w-full border border-stone-300 rounded-lg p-3">
+                            <option value="Regular">Regular</option>
+                            <option value="Large">Large (+Rp 5.000)</option>
                         </select>
                     </div>
 
@@ -180,6 +191,11 @@
                         <span id="subtotal">Rp 0</span>
                     </div>
 
+                    <div id="barisDiskon" class="hidden flex justify-between">
+                        <span class="text-amber-200">Diskon Happy Hour (20%)</span>
+                        <span id="diskon">-Rp 0</span>
+                    </div>
+
                     <div class="flex justify-between">
                         <span class="text-amber-200">Service (5%)</span>
                         <span id="service">Rp 0</span>
@@ -216,10 +232,14 @@
 document.addEventListener('DOMContentLoaded', function () {
 
     const menuSelect = document.getElementById('menuSelect');
+    const ukuranContainer = document.getElementById('ukuranContainer');
+    const ukuranMenu = document.getElementById('ukuranMenu');
     const jumlahMenu = document.getElementById('jumlahMenu');
     const tambahMenu = document.getElementById('tambahMenu');
     const keranjang = document.getElementById('keranjang');
     const simpanPesanan = document.getElementById('simpanPesanan');
+    const barisDiskon = document.getElementById('barisDiskon');
+    const promoAktif = @js($promoAktif);
 
     let items = [];
 
@@ -233,11 +253,17 @@ document.addEventListener('DOMContentLoaded', function () {
             return total + (item.harga * item.jumlah);
         }, 0);
 
-        const service = subtotal * 0.05;
-        const pajak = (subtotal + service) * 0.10;
-        const total = subtotal + service + pajak;
+        const diskon = promoAktif
+            ? items.reduce((total, item) => total + (item.isMinuman ? item.harga * item.jumlah * 0.2 : 0), 0)
+            : 0;
+        const subtotalSetelahDiskon = subtotal - diskon;
+        const service = subtotalSetelahDiskon * 0.05;
+        const pajak = subtotalSetelahDiskon * 0.10;
+        const total = subtotalSetelahDiskon + service + pajak;
 
         document.getElementById('subtotal').textContent = rupiah(subtotal);
+        document.getElementById('diskon').textContent = '-' + rupiah(diskon);
+        barisDiskon.classList.toggle('hidden', diskon === 0);
         document.getElementById('service').textContent = rupiah(service);
         document.getElementById('pajak').textContent = rupiah(pajak);
         document.getElementById('total').textContent = rupiah(total);
@@ -271,7 +297,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const nama = document.createElement('td');
             nama.className = 'p-3 font-medium';
-            nama.textContent = item.nama;
+            nama.textContent = item.isMinuman ? `${item.nama} (${item.ukuran})` : item.nama;
 
             const harga = document.createElement('td');
             harga.className = 'p-3';
@@ -313,17 +339,30 @@ document.addEventListener('DOMContentLoaded', function () {
             hiddenJumlah.name = `items[${index}][jumlah]`;
             hiddenJumlah.value = item.jumlah;
 
+            const hiddenUkuran = document.createElement('input');
+            hiddenUkuran.type = 'hidden';
+            hiddenUkuran.name = `items[${index}][ukuran]`;
+            hiddenUkuran.value = item.ukuran;
+
             keranjang.appendChild(
                 document.createElement('tr')
             ).appendChild(
                 Object.assign(document.createElement('td'), {
                     colSpan: 5
                 })
-            ).append(hiddenId, hiddenJumlah);
+            ).append(hiddenId, hiddenJumlah, ...(item.isMinuman ? [hiddenUkuran] : []));
         });
 
         hitungTotal();
     }
+
+    menuSelect.addEventListener('change', function () {
+        const option = menuSelect.selectedOptions[0];
+        const isMinuman = option?.dataset.kategori?.trim().toLowerCase() === 'minuman';
+
+        ukuranContainer.classList.toggle('hidden', !isMinuman);
+        ukuranMenu.value = 'Regular';
+    });
 
     tambahMenu.addEventListener('click', function () {
 
@@ -342,9 +381,11 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const nama = option.dataset.nama;
-        const harga = Number(option.dataset.harga);
+        const isMinuman = option.dataset.kategori?.trim().toLowerCase() === 'minuman';
+        const ukuran = isMinuman ? ukuranMenu.value : 'Regular';
+        const harga = Number(option.dataset.harga) + (isMinuman && ukuran === 'Large' ? 5000 : 0);
 
-        const existing = items.find(item => item.id === id);
+        const existing = items.find(item => item.id === id && item.ukuran === ukuran);
 
         if (existing) {
             existing.jumlah += jumlah;
@@ -353,11 +394,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 id: id,
                 nama: nama,
                 harga: harga,
-                jumlah: jumlah
+                jumlah: jumlah,
+                isMinuman: isMinuman,
+                ukuran: ukuran
             });
         }
 
         menuSelect.value = '';
+        ukuranContainer.classList.add('hidden');
+        ukuranMenu.value = 'Regular';
         jumlahMenu.value = 1;
 
         tampilkanKeranjang();

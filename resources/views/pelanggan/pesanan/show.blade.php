@@ -17,7 +17,13 @@
             <tbody>
                 @foreach($pesanan->detailPesanans as $detail)
                     <tr>
-                        <td>{{ $detail->menu?->nama_menu ?? 'Menu tidak tersedia' }}<br><span class="muted">Rp {{ number_format((float) $detail->harga_satuan, 0, ',', '.') }} / porsi</span></td>
+                        <td>
+                            {{ $detail->menu?->nama_menu ?? 'Menu tidak tersedia' }}@if($detail->ukuran) ({{ $detail->ukuran }})@endif
+                            <br><span class="muted">Rp {{ number_format((float) $detail->harga_satuan, 0, ',', '.') }} / item</span>
+                            @if((float) $detail->diskon_item > 0)
+                                <br><span class="muted">Diskon Happy Hour: -Rp {{ number_format((float) $detail->diskon_item, 0, ',', '.') }}</span>
+                            @endif
+                        </td>
                         <td>{{ $detail->jumlah }}</td>
                         <td>Rp {{ number_format((float) $detail->subtotal_item, 0, ',', '.') }}</td>
                     </tr>
@@ -25,6 +31,10 @@
             </tbody>
         </table>
         <div class="row" style="margin-top:14px"><span>Subtotal</span><span>Rp {{ number_format((float) $pesanan->subtotal, 0, ',', '.') }}</span></div>
+        @if((float) $pesanan->diskon > 0)
+            <div class="row"><span>Diskon Happy Hour (20%)</span><span>-Rp {{ number_format((float) $pesanan->diskon, 0, ',', '.') }}</span></div>
+            <div class="row"><span>Subtotal setelah diskon</span><span>Rp {{ number_format((float) $pesanan->subtotal - (float) $pesanan->diskon, 0, ',', '.') }}</span></div>
+        @endif
         <div class="row"><span>Service charge</span><span>Rp {{ number_format((float) $pesanan->service, 0, ',', '.') }}</span></div>
         <div class="row"><span>Pajak</span><span>Rp {{ number_format((float) $pesanan->pajak, 0, ',', '.') }}</span></div>
         <div class="row" style="border-top:1px solid #e7e5e4;margin-top:10px;padding-top:10px;font-weight:800">

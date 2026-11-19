@@ -30,7 +30,7 @@ class LaporanController extends Controller
                 'menus.nama_menu',
                 'menus.kategori',
                 DB::raw('SUM(detail_pesanans.jumlah) as total_terjual'),
-                DB::raw('SUM(detail_pesanans.subtotal_item) as total_pendapatan')
+                DB::raw('SUM(detail_pesanans.subtotal_item - detail_pesanans.diskon_item) as total_pendapatan')
             )
             ->groupBy('menus.id_menu', 'menus.nama_menu', 'menus.kategori')
             ->orderByDesc('total_terjual')

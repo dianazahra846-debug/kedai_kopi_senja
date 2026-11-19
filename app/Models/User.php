@@ -10,6 +10,7 @@ class User extends Authenticatable
     use Notifiable;
 
     protected $table = 'users';
+
     protected $primaryKey = 'id_user';
 
     protected $fillable = [
@@ -41,5 +42,10 @@ class User extends Authenticatable
     public function stokMasuks()
     {
         return $this->hasMany(StokMasuk::class, 'id_user', 'id_user');
+    }
+
+    public function penyesuaianStoks()
+    {
+        return $this->hasMany(PenyesuaianStok::class, 'id_user', 'id_user');
     }
 }

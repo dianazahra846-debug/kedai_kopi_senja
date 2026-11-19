@@ -5,6 +5,7 @@
 @section('content')
     <h1>Pesan Menu</h1>
     <p class="muted">Pilih menu dan jumlah porsi. Harga yang tampil disimpan pada pesanan saat dibuat.</p>
+    <div class="notice warning">Happy Hour 14.00-16.00: diskon 20% untuk menu Minuman. Promo diterapkan otomatis saat pesanan dibuat.</div>
     @if($pesananAktif)
         <section class="card">
             <h2>Pesanan Baru Anda masih aktif</h2>
@@ -40,20 +41,31 @@
                         <h2>{{ $menu->nama_menu }}</h2>
                         <p class="muted">{{ $menu->kategori }}</p>
                         <p class="price">Rp {{ number_format((float) $menu->harga_jual, 0, ',', '.') }}</p>
+                        @if(mb_strtolower(trim($menu->kategori)) === 'minuman')
+                            <p class="muted">Large: Rp {{ number_format((float) $menu->harga_jual + 5000, 0, ',', '.') }}</p>
+                        @endif
                     </div>
                     <span class="badge">{{ $ketersediaan['status_label'] }}</span>
                 </div>
-                <div class="row" style="margin-top:14px">
+                <div class="row" style="margin-top:14px;align-items:flex-end">
                     <label>
                         <input type="checkbox" name="items[{{ $index }}][id_menu]" value="{{ $menu->id_menu }}"
                                @disabled(!$ketersediaan['tersedia'])
-                               onchange="document.getElementById('jumlah-{{ $index }}').disabled = !this.checked">
+                               onchange="document.getElementById('jumlah-{{ $index }}').disabled = !this.checked; const ukuran = document.getElementById('ukuran-{{ $index }}'); if (ukuran) ukuran.disabled = !this.checked">
                         Pilih menu
                     </label>
                     <label style="width:105px">Porsi
                         <input id="jumlah-{{ $index }}" type="number" name="items[{{ $index }}][jumlah]"
                                min="1" max="99" value="1" disabled required>
                     </label>
+                    @if(mb_strtolower(trim($menu->kategori)) === 'minuman')
+                        <label style="width:140px">Ukuran
+                            <select id="ukuran-{{ $index }}" name="items[{{ $index }}][ukuran]" disabled>
+                                <option value="Regular" @selected(old("items.{$index}.ukuran", 'Regular') === 'Regular')>Regular</option>
+                                <option value="Large" @selected(old("items.{$index}.ukuran") === 'Large')>Large (+Rp 5.000)</option>
+                            </select>
+                        </label>
+                    @endif
                 </div>
             </article>
         @empty

@@ -25,20 +25,21 @@ class PesananPelangganController extends Controller
 
     public function store(Request $request, PesananService $pesananService)
     {
-        $request->validate([
+        $validated = $request->validate([
             'no_meja' => 'required|integer|min:1|max:10',
             'metode_bayar' => 'required|in:Tunai,QRIS',
             'items' => 'required|array|min:1',
             'items.*.id_menu' => 'required|integer|min:1',
             'items.*.jumlah' => 'required|integer|min:1',
+            'items.*.ukuran' => 'nullable|in:Regular,Large',
         ]);
 
         try {
             $pesanan = $pesananService->buatPesanan(
                 Auth::user(),
-                (int) $request->no_meja,
-                $request->metode_bayar,
-                $request->items
+                (int) $validated['no_meja'],
+                $validated['metode_bayar'],
+                $validated['items']
             );
 
             return redirect()->route('pelanggan.pesanan.show', $pesanan->id_pesanan)

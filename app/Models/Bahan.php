@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Bahan extends Model
 {
+    use HasFactory;
+
     protected $table = 'bahans';
 
     protected $primaryKey = 'id_bahan';
@@ -34,5 +38,10 @@ class Bahan extends Model
             'id_bahan',
             'id_bahan'
         );
+    }
+
+    public function penyesuaianStoks(): HasMany
+    {
+        return $this->hasMany(PenyesuaianStok::class, 'id_bahan', 'id_bahan');
     }
 }
