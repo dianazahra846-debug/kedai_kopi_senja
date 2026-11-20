@@ -20,7 +20,9 @@ class PesananKasirController extends Controller
     {
         $menus = Menu::with('reseps.bahan')
             ->orderBy('nama_menu')
-            ->get();
+            ->get()
+            ->filter(fn (Menu $menu): bool => $menu->cekKetersediaan()['tersedia'])
+            ->values();
         $promoAktif = $pesananService->isPromoHappyHour(now());
 
         return view('kasir.pesanan.create', compact('menus', 'promoAktif'));
@@ -129,7 +131,9 @@ class PesananKasirController extends Controller
         $menus = Menu::with('reseps.bahan')
             ->whereHas('reseps')
             ->orderBy('nama_menu')
-            ->get();
+            ->get()
+            ->filter(fn (Menu $menu): bool => $menu->cekKetersediaan()['tersedia'])
+            ->values();
 
         return view('kasir.pesanan.edit', compact('pesanan', 'menus'));
     }

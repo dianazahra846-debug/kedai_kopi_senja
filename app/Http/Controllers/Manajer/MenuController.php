@@ -12,7 +12,7 @@ class MenuController extends Controller
     {
         $query = Menu::with(['reseps.bahan'])->withCount('reseps');
         if ($request->filled('cari')) {
-            $query->where('nama_menu', 'like', '%' . $request->cari . '%');
+            $query->where('nama_menu', 'like', '%'.$request->cari.'%');
         }
         $menus = $query->orderBy('nama_menu')->get();
 
@@ -28,9 +28,11 @@ class MenuController extends Controller
             'is_aktif' => 'required|boolean',
         ]);
 
-        Menu::create($request->only('nama_menu', 'kategori', 'harga_jual', 'is_aktif'));
+        $menu = Menu::create($request->only('nama_menu', 'kategori', 'harga_jual', 'is_aktif'));
 
-        return back()->with('success', 'Menu baru berhasil ditambahkan.');
+        return redirect()
+            ->route('manajer.resep.index', ['id_menu' => $menu->id_menu])
+            ->with('success', 'Menu baru berhasil ditambahkan. Tambahkan bahan resep untuk menu ini.');
     }
 
     public function update(Request $request, $id)
@@ -53,7 +55,7 @@ class MenuController extends Controller
     public function toggleStatus($id)
     {
         $menu = Menu::findOrFail($id);
-        $menu->update(['is_aktif' => !$menu->is_aktif]);
+        $menu->update(['is_aktif' => ! $menu->is_aktif]);
 
         return back()->with('success', 'Status menu berhasil diubah.');
     }

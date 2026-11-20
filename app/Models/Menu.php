@@ -50,8 +50,16 @@ class Menu extends Model
         }
 
         foreach ($this->reseps as $resep) {
-            if ($resep->bahan->stok < $resep->takaran) {
+            if (! $resep->bahan) {
                 return ['tersedia' => false, 'status_label' => 'Habis'];
+            }
+
+            if ((float) $resep->bahan->stok < (float) $resep->takaran) {
+                return ['tersedia' => false, 'status_label' => 'Habis'];
+            }
+
+            if ((float) $resep->bahan->stok < (float) $resep->bahan->batas_minimum) {
+                return ['tersedia' => false, 'status_label' => 'Menipis'];
             }
         }
 

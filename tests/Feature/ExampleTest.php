@@ -968,6 +968,88 @@ class ExampleTest extends TestCase
             ->assertSeeText('100,00 g');
     }
 
+    public function test_adding_a_menu_redirects_manager_to_its_recipe_page(): void
+    {
+        $manager = User::create([
+            'nama' => 'Manajer Tambah Menu',
+            'username' => 'manajer-tambah-menu',
+            'password' => 'password123',
+            'role' => 'Manajer',
+        ]);
+
+        $response = $this->actingAs($manager)
+            ->post(route('manajer.menu.store'), [
+                'nama_menu' => 'Kopi Baru',
+                'kategori' => 'Minuman',
+                'harga_jual' => 22000,
+                'is_aktif' => 1,
+            ]);
+
+        $menu = Menu::where('nama_menu', 'Kopi Baru')->firstOrFail();
+
+        $response->assertRedirect(route('manajer.resep.index', ['id_menu' => $menu->id_menu]));
+        $this->assertDatabaseHas('menus', [
+            'id_menu' => $menu->id_menu,
+            'nama_menu' => 'Kopi Baru',
+        ]);
+
+        $this->get(route('manajer.resep.index', ['id_menu' => $menu->id_menu]))
+            ->assertOk()
+            ->assertSeeText('Tambah bahan untuk Kopi Baru');
+    }
+
+    public function test_cashier_order_form_hides_menu_when_ingredient_stock_is_below_minimum(): void
+    {
+        $cashier = User::create([
+            'nama' => 'Kasir Stok Menipis',
+            'username' => 'kasir-stok-menipis',
+            'password' => 'password123',
+            'role' => 'Kasir',
+        ]);
+        $availableMenu = Menu::create([
+            'nama_menu' => 'Menu Tersedia',
+            'kategori' => 'Minuman',
+            'harga_jual' => 15000,
+            'is_aktif' => true,
+        ]);
+        $lowStockMenu = Menu::create([
+            'nama_menu' => 'Menu Stok Menipis',
+            'kategori' => 'Minuman',
+            'harga_jual' => 18000,
+            'is_aktif' => true,
+        ]);
+        $availableIngredient = Bahan::create([
+            'nama_bahan' => 'Bahan Tersedia',
+            'satuan_dasar' => 'g',
+            'stok' => 100,
+            'batas_minimum' => 50,
+            'harga_per_satuan' => 100,
+        ]);
+        $lowStockIngredient = Bahan::create([
+            'nama_bahan' => 'Bahan Menipis',
+            'satuan_dasar' => 'g',
+            'stok' => 49,
+            'batas_minimum' => 50,
+            'harga_per_satuan' => 100,
+        ]);
+        Resep::create([
+            'id_menu' => $availableMenu->id_menu,
+            'id_bahan' => $availableIngredient->id_bahan,
+            'takaran' => 10,
+        ]);
+        Resep::create([
+            'id_menu' => $lowStockMenu->id_menu,
+            'id_bahan' => $lowStockIngredient->id_bahan,
+            'takaran' => 10,
+        ]);
+
+        $this->actingAs($cashier)
+            ->get(route('kasir.pesanan.create'))
+            ->assertOk()
+            ->assertSeeText('Menu Tersedia')
+            ->assertDontSeeText('Menu Stok Menipis');
+    }
+
     private function createCashierMenuAndIngredient(float $stock = 100, float $takaran = 10): array
     {
         $cashier = User::create([
