@@ -5,6 +5,7 @@ use Pdo\Mysql;
 
 return [
 
+    // Koneksi default berasal dari DB_CONNECTION; SQLite, MySQL, MariaDB, PostgreSQL, dan SQL Server disediakan.
     /*
     |--------------------------------------------------------------------------
     | Default Database Connection Name
@@ -30,6 +31,7 @@ return [
     |
     */
 
+    // Detail host, nama database, dan kredensial dibaca dari environment, bukan disimpan di kode.
     'connections' => [
 
         'sqlite' => [
@@ -127,6 +129,7 @@ return [
     |
     */
 
+    // Tabel migrations mencatat migrasi mana yang sudah diterapkan ke database.
     'migrations' => [
         'table' => 'migrations',
         'update_date_on_publish' => true,
@@ -143,6 +146,7 @@ return [
     |
     */
 
+    // Redis menyediakan koneksi terpisah untuk data umum dan cache.
     'redis' => [
 
         'client' => env('REDIS_CLIENT', 'phpredis'),

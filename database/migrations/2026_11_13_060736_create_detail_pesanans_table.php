@@ -4,10 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Membuat rincian menu dan harga per item yang membentuk suatu pesanan.
 return new class extends Migration
 {
     public function up(): void
     {
+        // Harga disimpan pada detail supaya perubahan harga menu tidak mengubah transaksi lama.
         Schema::create('detail_pesanans', function (Blueprint $table) {
             $table->id('id_detail');
             $table->unsignedBigInteger('id_pesanan');

@@ -8,12 +8,14 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
+    // Daftarkan route web dan command Artisan serta endpoint pemeriksaan kesehatan aplikasi.
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Tentukan halaman tujuan awal setelah pengguna masuk berdasarkan peran akunnya.
         $middleware->redirectUsersTo(function (Request $request): string {
             $user = $request->user();
 
@@ -27,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
             };
         });
 
+        // Beri nama singkat untuk middleware peran dan kewajiban mengganti kata sandi.
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'wajib.ganti.password' => WajibGantiPasswordMiddleware::class,

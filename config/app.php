@@ -2,6 +2,7 @@
 
 return [
 
+    // Identitas, bahasa, zona waktu, enkripsi, dan mode pemeliharaan aplikasi.
     /*
     |--------------------------------------------------------------------------
     | Application Name
@@ -65,6 +66,7 @@ return [
     |
     */
 
+    // Laravel memakai UTC untuk tanggal umum; aturan promo mengonversi waktu ke zona Jakarta secara khusus.
     'timezone' => 'UTC',
 
     /*

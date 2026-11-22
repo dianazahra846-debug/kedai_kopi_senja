@@ -5,6 +5,7 @@
 
 @section('content')
 
+{{-- Form utama pembuatan transaksi; data item dikirim sebagai array ke PesananService. --}}
 <div class="mb-7">
     <a href="{{ route('kasir.pesanan.index') }}"
        class="text-amber-800 hover:text-amber-950 text-sm">
@@ -25,7 +26,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        {{-- Bagian pemilihan menu --}}
+        {{-- Pilihan menu, ukuran, dan porsi dirender menjadi item keranjang melalui JavaScript. --}}
         <div class="lg:col-span-2 space-y-6">
 
             <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-sm">
@@ -92,7 +93,7 @@
 
             </div>
 
-            {{-- Keranjang pesanan --}}
+            {{-- Keranjang memperlihatkan item yang akan dikirim sebelum pesanan disimpan. --}}
             <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-sm">
 
                 <h3 class="font-bold text-lg text-stone-800 mb-5">
@@ -130,7 +131,7 @@
 
         </div>
 
-        {{-- Informasi pesanan --}}
+        {{-- Data meja/pembayaran dan ringkasan total melengkapi transaksi. --}}
         <div class="space-y-6">
 
             <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-sm">
@@ -229,6 +230,7 @@
 </form>
 
 <script>
+// Script mengelola keranjang dan pratinjau harga; server tetap menghitung ulang nilai final.
 document.addEventListener('DOMContentLoaded', function () {
 
     const menuSelect = document.getElementById('menuSelect');
@@ -244,11 +246,12 @@ document.addEventListener('DOMContentLoaded', function () {
     let items = [];
 
     const rupiah = (angka) => {
+        // Format angka menggunakan pemisah ribuan sesuai kebiasaan penulisan Rupiah.
         return 'Rp ' + Number(angka).toLocaleString('id-ID');
     };
 
     function hitungTotal() {
-
+        // Perbarui subtotal, promo, service, pajak, total, dan status tombol simpan.
         const subtotal = items.reduce((total, item) => {
             return total + (item.harga * item.jumlah);
         }, 0);
@@ -272,7 +275,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function tampilkanKeranjang() {
-
+        // Gambar ulang tabel keranjang dari array items setelah ada perubahan pilihan.
         keranjang.innerHTML = '';
 
         if (items.length === 0) {
@@ -364,6 +367,7 @@ document.addEventListener('DOMContentLoaded', function () {
         ukuranMenu.value = 'Regular';
     });
 
+    // Tombol tambah menyalin pilihan katalog ke keranjang lokal untuk pratinjau.
     tambahMenu.addEventListener('click', function () {
 
         const option = menuSelect.selectedOptions[0];

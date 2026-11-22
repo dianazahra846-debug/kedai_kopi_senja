@@ -4,10 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Membuat data utama transaksi: pemesan, meja, pembayaran, status, dan nilai tagihan.
 return new class extends Migration
 {
     public function up(): void
     {
+        // Status menyimpan tahap pesanan dari Baru hingga Selesai atau Dibatalkan.
         Schema::create('pesanans', function (Blueprint $table) {
             $table->id('id_pesanan');
             $table->unsignedBigInteger('id_user');

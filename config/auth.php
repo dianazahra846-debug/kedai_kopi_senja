@@ -4,6 +4,7 @@ use App\Models\User;
 
 return [
 
+    // Mengatur cara Laravel menemukan pengguna dan mempertahankan status login.
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults
@@ -37,6 +38,7 @@ return [
     |
     */
 
+    // Guard web menggunakan sesi browser dan provider pengguna berbasis model Eloquent.
     'guards' => [
         'web' => [
             'driver' => 'session',
@@ -61,6 +63,7 @@ return [
     |
     */
 
+    // Provider menghubungkan proses autentikasi ke model User aplikasi.
     'providers' => [
         'users' => [
             'driver' => 'eloquent',

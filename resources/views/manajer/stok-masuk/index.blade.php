@@ -3,11 +3,13 @@
 @section('title', 'Stok Masuk dan Pembelian')
 
 @section('content')
+    {{-- Halaman ini memisahkan pembelian, penyesuaian manual, dan dua jenis riwayat stok. --}}
     <div class="mb-7">
         <h2 class="text-2xl font-bold text-stone-800">Stok Masuk & Pembelian Bahan</h2>
         <p class="mt-1 text-stone-500">Catat pembelian, jumlah yang diterima, biaya, dan keterangan. Stok bertambah otomatis.</p>
     </div>
 
+    {{-- Pembelian menambah stok dan sekaligus menyimpan harga serta total pengeluaran. --}}
     <section class="mb-6 rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
         <h3 class="mb-4 text-lg font-bold">Catat Pembelian</h3>
         <form action="{{ route('manajer.stok-masuk.store') }}" method="POST" class="grid gap-4 md:grid-cols-3">
@@ -41,6 +43,7 @@
         </form>
     </section>
 
+    {{-- Penyesuaian menyimpan alasan; pilihan arah hanya berlaku untuk jenis Opname. --}}
     <section class="mb-6 rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
         <h3 class="mb-2 text-lg font-bold">Penyesuaian Stok</h3>
         <p class="mb-4 text-sm text-stone-500">Catat bahan rusak atau selisih opname. Alasan wajib diisi; pengurangan tidak dapat melebihi stok tersedia.</p>
@@ -80,6 +83,7 @@
         </form>
     </section>
 
+    {{-- Riwayat pembelian dan audit penyesuaian ditampilkan terpisah agar mudah ditelusuri. --}}
     <section class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
         <h3 class="border-b border-stone-200 p-5 text-lg font-bold">Riwayat Stok Masuk / Pembelian</h3>
         <div class="overflow-x-auto">
@@ -134,6 +138,7 @@
     </section>
 
     <script>
+        // Tampilkan pilihan arah hanya untuk opname; validasi server tetap menjadi pemeriksaan utama.
         document.addEventListener('DOMContentLoaded', function () {
             const jenis = document.getElementById('jenisPenyesuaian');
             const arahWrap = document.getElementById('arahPenyesuaianWrap');

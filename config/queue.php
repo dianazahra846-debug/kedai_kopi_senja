@@ -2,6 +2,7 @@
 
 return [
 
+    // QUEUE_CONNECTION menentukan cara pekerjaan latar belakang dijalankan.
     /*
     |--------------------------------------------------------------------------
     | Default Queue Connection Name
@@ -29,6 +30,7 @@ return [
     |
     */
 
+    // Pilihan database menyimpan antrean di tabel jobs; driver lain tersedia untuk infrastruktur berbeda.
     'connections' => [
 
         'sync' => [

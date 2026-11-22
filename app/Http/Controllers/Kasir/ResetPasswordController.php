@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 
 class ResetPasswordController extends Controller
 {
+    // Menampilkan form pencarian; hasilnya hanya boleh akun dengan peran Pelanggan.
     public function index(Request $request)
     {
         $pelanggan = null;
@@ -22,10 +23,13 @@ class ResetPasswordController extends Controller
             return back()->withErrors(['no_hp' => 'Pelanggan tidak ditemukan']) ->withInput();
         }
         }
+
         return view('kasir.menu.reset-password', compact('pelanggan'));
     }
+
     public function reset(Request $request, $id)
     {
+        // Buat sandi sementara, simpan hash-nya, lalu wajibkan penggantian saat pelanggan masuk.
         $pelanggan = User::where('id_user', $id)->where('role', 'Pelanggan')->firstOrFail();
 
         //Buat password sementara 8 karakter acak

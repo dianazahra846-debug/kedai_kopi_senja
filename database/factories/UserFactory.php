@@ -24,6 +24,7 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        // Menyediakan data akun generik yang dapat dipakai untuk membuat fixture pengujian.
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
@@ -38,6 +39,7 @@ class UserFactory extends Factory
      */
     public function unverified(): static
     {
+        // Menghasilkan akun yang belum diverifikasi untuk skenario pengujian terkait status email.
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);

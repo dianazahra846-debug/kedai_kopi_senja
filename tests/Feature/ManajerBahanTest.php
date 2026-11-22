@@ -18,6 +18,7 @@ class ManajerBahanTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Bahan tanpa stok dan relasi boleh dihapus oleh Manajer.
     public function test_manager_can_delete_unused_ingredient_with_no_stock(): void
     {
         $manager = $this->createManager();
@@ -42,6 +43,7 @@ class ManajerBahanTest extends TestCase
         $this->assertDatabaseMissing('bahans', ['id_bahan' => $bahan->id_bahan]);
     }
 
+    // Snapshot penggunaan bahan pada struk tetap ada ketika data bahan dihapus.
     public function test_deleting_ingredient_keeps_order_usage_snapshot(): void
     {
         $manager = $this->createManager();
@@ -97,6 +99,7 @@ class ManajerBahanTest extends TestCase
         ]);
     }
 
+    // Stok positif mencegah penghapusan agar saldo persediaan tidak hilang.
     public function test_manager_cannot_delete_ingredient_with_remaining_stock(): void
     {
         $manager = $this->createManager();
@@ -121,6 +124,7 @@ class ManajerBahanTest extends TestCase
         ]);
     }
 
+    // Bahan yang digunakan resep tidak dapat dihapus karena dibutuhkan menu.
     public function test_manager_cannot_delete_ingredient_used_by_a_recipe(): void
     {
         $manager = $this->createManager();
@@ -154,6 +158,7 @@ class ManajerBahanTest extends TestCase
         $this->assertDatabaseHas('reseps', ['id_resep' => $resep->id_resep]);
     }
 
+    // Riwayat pembelian tetap memiliki referensi ke bahan yang dicatat.
     public function test_manager_cannot_delete_ingredient_with_stock_history(): void
     {
         $manager = $this->createManager();
@@ -182,6 +187,7 @@ class ManajerBahanTest extends TestCase
         $this->assertDatabaseHas('stok_masuks', ['id_bahan' => $bahan->id_bahan]);
     }
 
+    // Riwayat penyesuaian juga melindungi bahan dari penghapusan.
     public function test_manager_cannot_delete_ingredient_with_stock_adjustment_history(): void
     {
         $manager = $this->createManager();
@@ -211,6 +217,7 @@ class ManajerBahanTest extends TestCase
         $this->assertDatabaseHas('penyesuaian_stoks', ['id_bahan' => $bahan->id_bahan]);
     }
 
+    // Middleware menolak permintaan penghapusan yang dilakukan Kasir.
     public function test_non_manager_cannot_delete_ingredient(): void
     {
         $cashier = User::create([
@@ -233,6 +240,7 @@ class ManajerBahanTest extends TestCase
         $this->assertDatabaseHas('bahans', ['id_bahan' => $bahan->id_bahan]);
     }
 
+    // Perubahan stok/batas tersimpan dan bahan di bawah ambang muncul pada laporan.
     public function test_manager_can_save_stock_and_minimum_and_see_low_stock(): void
     {
         $manager = $this->createManager();
@@ -270,6 +278,7 @@ class ManajerBahanTest extends TestCase
             ->assertSeeText('Biji Kopi');
     }
 
+    // Stok tepat sama dengan batas minimum bukan termasuk stok menipis.
     public function test_stock_equal_to_minimum_is_not_reported_as_low(): void
     {
         $manager = $this->createManager();
@@ -288,6 +297,7 @@ class ManajerBahanTest extends TestCase
 
     private function createManager(): User
     {
+        // Helper membuat aktor Manajer yang dipakai oleh skenario bahan.
         return User::create([
             'nama' => 'Manajer Pengujian',
             'username' => 'manajer-pengujian',

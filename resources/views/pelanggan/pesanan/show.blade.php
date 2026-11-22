@@ -3,6 +3,7 @@
 @section('title', 'Struk '.$pesanan->kode_pesanan)
 
 @section('content')
+    {{-- Struk merender snapshot transaksi sehingga harga dan diskon sesuai saat pesanan dibuat. --}}
     <h1>Struk Pembayaran</h1>
     <p class="muted">{{ $pesanan->kode_pesanan }} · {{ $pesanan->created_at?->format('d/m/Y H:i') }}</p>
     <div class="card">
@@ -15,6 +16,7 @@
         <table>
             <thead><tr><th>Menu</th><th>Jumlah</th><th>Subtotal</th></tr></thead>
             <tbody>
+                {{-- Baris menu menampilkan ukuran, harga saat transaksi, dan diskon item bila ada. --}}
                 @foreach($pesanan->detailPesanans as $detail)
                     <tr>
                         <td>

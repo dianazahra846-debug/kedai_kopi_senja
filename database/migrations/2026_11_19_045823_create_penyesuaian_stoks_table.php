@@ -4,6 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Membuat riwayat audit untuk penyesuaian stok manual beserta alasan dan pencatatnya.
 return new class extends Migration
 {
     /**
@@ -11,6 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Foreign key restrict menjaga catatan tetap terhubung ke bahan dan pengguna yang ada.
         Schema::create('penyesuaian_stoks', function (Blueprint $table) {
             $table->id('id_penyesuaian');
             $table->unsignedBigInteger('id_bahan');

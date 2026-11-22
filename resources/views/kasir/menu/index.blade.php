@@ -5,6 +5,7 @@
 
 @section('content')
 
+{{-- Ringkasan katalog membantu Kasir melihat jumlah menu aktif dan nonaktif dengan cepat. --}}
 <div class="mb-8">
     <h2 class="text-2xl font-bold text-stone-800">
         Daftar Menu
@@ -41,7 +42,7 @@
 
 </div>
 
-{{-- Daftar Menu --}}
+{{-- Daftar menu dapat dicari dan memperlihatkan ketersediaan berdasarkan resep serta stok bahan. --}}
 <section class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
     <div class="flex flex-col gap-4 border-b border-stone-200 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>

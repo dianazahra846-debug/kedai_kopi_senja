@@ -3,9 +3,11 @@
 @section('title', 'Ganti Password')
 
 @section('content')
+    {{-- Form ini mengirim sandi lama dan sandi baru ke route yang memvalidasi lalu menyimpan perubahan. --}}
     <div class="mx-auto max-w-xl rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
         <h2 class="mb-2 text-2xl font-bold text-stone-800">Ganti Password</h2>
         <p class="mb-6 text-stone-500">Gunakan password lama untuk mengatur password baru.</p>
+        {{-- Token CSRF melindungi pengiriman form; route update memeriksa password lama. --}}
         <form action="{{ route('akun.password.update') }}" method="POST" class="space-y-4">
             @csrf
             <label class="block text-sm font-medium">Password lama

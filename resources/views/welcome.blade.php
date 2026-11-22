@@ -1,3 +1,4 @@
+{{-- Tampilan sambutan bawaan Laravel; rute akar website saat ini mengarahkan pengguna ke login. --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>

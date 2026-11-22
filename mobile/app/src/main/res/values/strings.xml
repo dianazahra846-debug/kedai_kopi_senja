@@ -1,4 +1,6 @@
 <resources>
+    <!-- Nama yang ditampilkan Android untuk aplikasi. -->
     <string name="app_name">Kedai Kopi Senja</string>
+    <!-- URL HTTPS website pelanggan yang dimuat oleh MainActivity. -->
     <string name="base_url">https://ukksmkn1katapang.nextit.co.id/kafe</string>
 </resources>

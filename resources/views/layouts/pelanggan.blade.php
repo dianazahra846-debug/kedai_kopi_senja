@@ -42,6 +42,7 @@
 </head>
 <body>
     <header>
+        {{-- Navigasi hanya ditampilkan untuk sesi yang sudah masuk; keluar mengirim POST agar sesi aman. --}}
         <div class="brand">
             <img src="{{ asset('images/kedai-kopi-senja.png') }}" alt="Logo Kedai Kopi Senja">
             <strong>Kedai Kopi Senja</strong>
@@ -60,6 +61,7 @@
         @endauth
     </header>
     <main>
+        {{-- Pesan hasil proses dan validasi dipusatkan di layout agar tampil di seluruh halaman pelanggan. --}}
         @if(session('success')) <div class="notice success">{{ session('success') }}</div> @endif
         @if(session('warning')) <div class="notice warning">{{ session('warning') }}</div> @endif
         @if($errors->any())

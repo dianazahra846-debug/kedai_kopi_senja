@@ -4,6 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Menyiapkan tabel antrean, batch pekerjaan, dan catatan pekerjaan yang gagal.
 return new class extends Migration
 {
     /**
@@ -11,6 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // jobs menyimpan pekerjaan yang menunggu; job_batches menyimpan ringkasan kelompok pekerjaan.
         Schema::create('jobs', function (Blueprint $table) {
             $table->id();
             $table->string('queue')->index();
@@ -52,6 +54,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        // Hapus seluruh tabel antrean yang dibuat migrasi ini.
         Schema::dropIfExists('jobs');
         Schema::dropIfExists('job_batches');
         Schema::dropIfExists('failed_jobs');

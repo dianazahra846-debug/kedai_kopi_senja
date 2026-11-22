@@ -10,6 +10,7 @@
 </head>
 <body class="staff-theme bg-stone-100 min-h-screen">
 
+    {{-- Layout bersama untuk area internal; isi halaman spesifik disisipkan melalui @yield. --}}
     <div class="min-h-screen flex flex-col">
 
         <!-- Header -->
@@ -44,7 +45,7 @@
 
         <div class="flex flex-1">
 
-            <!-- Sidebar -->
+            <!-- Menu navigasi berubah sesuai peran yang telah lolos middleware. -->
             <aside class="w-64 bg-white border-r border-stone-200 p-5">
                 <p class="text-xs font-bold text-stone-400 uppercase mb-4">
                     Navigasi
@@ -127,7 +128,7 @@
                 </nav>
             </aside>
 
-            <!-- Konten -->
+            <!-- Notifikasi dan isi controller ditampilkan di area utama halaman staf. -->
             <main class="flex-1 p-8">
 
                 @if(session('success'))

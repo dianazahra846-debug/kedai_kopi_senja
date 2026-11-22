@@ -14,6 +14,7 @@ class CsvImportControllerTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Impor kode yang sudah ada memperbarui katalog, sedangkan kode baru membuat data baru.
     public function test_manager_can_import_menu_rows_and_update_existing_catalog_items(): void
     {
         $manager = $this->createManager();
@@ -55,6 +56,7 @@ class CsvImportControllerTest extends TestCase
         ]);
     }
 
+    // Satuan dikonversi ke satuan dasar dan impor ulang mempertahankan stok berjalan.
     public function test_manager_can_import_and_update_ingredients_without_overwriting_existing_stock(): void
     {
         $manager = $this->createManager();
@@ -89,6 +91,7 @@ class CsvImportControllerTest extends TestCase
         $this->assertSame(150.0, (float) $bahan->fresh()->harga_per_satuan);
     }
 
+    // Kesalahan pada satu baris harus membatalkan seluruh transaksi impor.
     public function test_invalid_csv_rolls_back_all_rows_and_shows_the_invalid_line(): void
     {
         $manager = $this->createManager();
@@ -110,6 +113,7 @@ class CsvImportControllerTest extends TestCase
         $this->assertDatabaseCount('menus', 0);
     }
 
+    // File unggahan harus berformat CSV dan memilih jenis katalog yang didukung.
     public function test_upload_requires_csv_file_and_supported_type(): void
     {
         $manager = $this->createManager();
@@ -127,6 +131,7 @@ class CsvImportControllerTest extends TestCase
         $this->assertDatabaseCount('bahans', 0);
     }
 
+    // Rute impor hanya dapat dijalankan oleh akun Manajer.
     public function test_only_managers_can_access_csv_import(): void
     {
         $cashier = User::create([
@@ -145,12 +150,14 @@ class CsvImportControllerTest extends TestCase
         ])->assertForbidden();
     }
 
+    // Middleware autentikasi mengarahkan pengunjung tanpa sesi ke halaman login.
     public function test_unauthenticated_user_is_redirected_to_login(): void
     {
         $this->get(route('manajer.import-csv.index'))
             ->assertRedirect(route('login'));
     }
 
+    // Halaman impor menampilkan contoh header agar format data sumber sesuai.
     public function test_manager_sees_csv_headers_and_upload_guidance(): void
     {
         $this->actingAs($this->createManager())
@@ -163,6 +170,7 @@ class CsvImportControllerTest extends TestCase
 
     private function createManager(): User
     {
+        // Membuat akun Manajer khusus untuk rangkaian skenario impor.
         return User::create([
             'nama' => 'Manajer CSV',
             'username' => 'manajer-csv-pengujian',

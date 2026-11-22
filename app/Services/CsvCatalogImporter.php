@@ -10,8 +10,10 @@ use Illuminate\Validation\ValidationException;
 
 class CsvCatalogImporter
 {
+    // Batas ini mencegah satu file impor memuat baris yang terlalu banyak sekaligus.
     private const MAX_ROWS = 5000;
 
+    // Membaca dan memvalidasi CSV, lalu menerapkan perubahan katalog dalam satu transaksi.
     /**
      * @return array{created: int, updated: int}
      */
@@ -35,6 +37,7 @@ class CsvCatalogImporter
      */
     private function readRows(string $path, string $jenis): array
     {
+        // Kolom wajib berbeda sesuai jenis katalog yang dipilih.
         $requiredHeaders = $jenis === 'menu'
             ? ['kode', 'nama_menu', 'kategori', 'harga_jual']
             : ['kode', 'nama_bahan', 'stok_awal', 'satuan', 'harga_per_satuan'];
@@ -57,6 +60,7 @@ class CsvCatalogImporter
                 throw ValidationException::withMessages(['file' => 'Header CSV tidak boleh duplikat.']);
             }
 
+            // Cocokkan header sebelum membaca data supaya kesalahan format cepat diketahui.
             $missingHeaders = array_diff($requiredHeaders, $headers);
             if ($missingHeaders !== []) {
                 throw ValidationException::withMessages([
@@ -66,6 +70,7 @@ class CsvCatalogImporter
 
             $rows = [];
             $lineNumber = 1;
+            // Lewati baris kosong, tetapi tolak jumlah kolom yang tidak sama dengan header.
             while (($values = fgetcsv($handle, null, ',', '"', '')) !== false) {
                 $lineNumber++;
 
@@ -109,6 +114,7 @@ class CsvCatalogImporter
      */
     private function importMenus(array $rows): array
     {
+        // Kode dan nama unik dalam file; data yang sudah ada diperbarui, sisanya dibuat baru.
         $codes = [];
         $names = [];
         $counts = ['created' => 0, 'updated' => 0];
@@ -166,6 +172,7 @@ class CsvCatalogImporter
      */
     private function importBahans(array $rows): array
     {
+        // Satuan diseragamkan ke g/ml/pcs agar konsisten dengan resep dan stok aplikasi.
         $codes = [];
         $names = [];
         $counts = ['created' => 0, 'updated' => 0];
@@ -235,6 +242,7 @@ class CsvCatalogImporter
 
     private function requireText(string $value, string $field, string $line, int $maxLength): void
     {
+        // Menolak teks kosong atau terlalu panjang dengan menyertakan nomor baris CSV.
         if ($value === '' || mb_strlen($value) > $maxLength) {
             $this->invalidRow($line, "Kolom {$field} wajib diisi dan maksimal {$maxLength} karakter.");
         }
@@ -242,6 +250,7 @@ class CsvCatalogImporter
 
     private function parseNonNegativeNumber(string $value, string $field, string $line): float
     {
+        // Nilai numerik dibatasi agar tidak negatif dan masih muat pada kolom database.
         if (! is_numeric($value) || (float) $value < 0 || (float) $value > 9999999999.99) {
             $this->invalidRow($line, "Kolom {$field} harus berupa angka antara 0 sampai 9999999999.99.");
         }
@@ -254,6 +263,7 @@ class CsvCatalogImporter
      */
     private function normalizeQuantity(float $amount, string $unit, string $line): array
     {
+        // Ubah kg/liter ke satuan dasar gram/mililiter sambil menyimpan faktor konversinya.
         $quantity = match (trim($unit)) {
             'kg' => [$amount * 1000, 'g', 1000],
             'g' => [$amount, 'g', 1],
@@ -272,11 +282,13 @@ class CsvCatalogImporter
 
     private function invalidUnit(string $unit, string $line): never
     {
+        // Jalur ini dipakai saat satuan CSV tidak termasuk daftar satuan yang didukung.
         $this->invalidRow($line, "Satuan '{$unit}' tidak didukung. Gunakan kg, g, liter, ml, atau pcs.");
     }
 
     private function invalidRow(string $line, string $message): never
     {
+        // Mengubah kesalahan data menjadi pesan validasi yang dapat ditampilkan pada form impor.
         throw ValidationException::withMessages([
             'file' => "Baris {$line}: {$message}",
         ]);

@@ -35,6 +35,7 @@ return [
         ],
     ],
 
+    // BahanController memakai URL dan API key ini saat mengambil harga dari supplier.
     'supplier' => [
         'url' => env('SUPPLIER_API_URL'),
         'key' => env('SUPPLIER_API_KEY'),

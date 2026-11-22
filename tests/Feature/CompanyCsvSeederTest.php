@@ -15,6 +15,7 @@ class CompanyCsvSeederTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Memastikan seed katalog CSV idempoten, lengkap, dan dapat langsung dipakai membuat pesanan.
     public function test_company_csv_catalog_imports_every_menu_recipe_using_available_ingredients(): void
     {
         $this->seed();
@@ -75,6 +76,7 @@ class CompanyCsvSeederTest extends TestCase
         ]);
     }
 
+    // Memastikan seed tidak menimpa resep yang sudah dipakai transaksi lama.
     public function test_seeding_with_existing_orders_preserves_their_menu_recipes(): void
     {
         $kasir = User::create([

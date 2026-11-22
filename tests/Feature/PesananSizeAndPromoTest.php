@@ -15,6 +15,7 @@ class PesananSizeAndPromoTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Ukuran Large menambah harga dan mengalikan hanya resep berbasis berat/volume.
     public function test_large_beverages_add_five_thousand_and_scale_only_gram_and_milliliter_recipes(): void
     {
         $this->travelTo(now('Asia/Jakarta')->setTime(13, 0));
@@ -76,6 +77,7 @@ class PesananSizeAndPromoTest extends TestCase
         ]);
     }
 
+    // Happy Hour hanya memotong minuman; service dan pajak dihitung setelah diskon.
     public function test_happy_hour_discounts_only_beverages_and_calculates_fees_after_discount(): void
     {
         $this->travelTo(now('Asia/Jakarta')->setTime(15, 0));
@@ -111,6 +113,7 @@ class PesananSizeAndPromoTest extends TestCase
             ->assertSeeText('Rp 10.000');
     }
 
+    // Uji batas waktu promo: pukul 14.00 dan 15.59 termasuk, pukul 16.00 tidak.
     public function test_happy_hour_includes_fourteen_and_excludes_sixteen(): void
     {
         $kasir = $this->makeUser('Kasir');
@@ -133,6 +136,7 @@ class PesananSizeAndPromoTest extends TestCase
         }
     }
 
+    // Kelayakan promo edit mengikuti waktu pesanan dibuat, bukan waktu diedit.
     public function test_edit_keeps_happy_hour_eligibility_from_the_order_creation_time(): void
     {
         $this->travelTo(now('Asia/Jakarta')->setTime(15, 0));
@@ -160,6 +164,7 @@ class PesananSizeAndPromoTest extends TestCase
         $this->assertSame(98.5, (float) Bahan::firstOrFail()->stok);
     }
 
+    // Pilihan Large ditolak untuk kategori selain minuman.
     public function test_large_is_rejected_for_non_beverage_menus(): void
     {
         $kasir = $this->makeUser('Kasir');
@@ -180,6 +185,7 @@ class PesananSizeAndPromoTest extends TestCase
 
     private function makeUser(string $role): User
     {
+        // Membuat pengguna test dengan role yang dipakai pada permintaan pesanan.
         return User::create([
             'nama' => "{$role} Pengujian",
             'username' => strtolower($role).'-'.fake()->unique()->numerify('####'),
@@ -190,6 +196,7 @@ class PesananSizeAndPromoTest extends TestCase
 
     private function makeBahan(string $nama, string $satuan): Bahan
     {
+        // Membuat bahan dengan stok cukup agar pengujian fokus pada ukuran/promo.
         return Bahan::factory()->create([
             'nama_bahan' => $nama,
             'satuan_dasar' => $satuan,
@@ -200,6 +207,7 @@ class PesananSizeAndPromoTest extends TestCase
 
     private function makeMenuWithIngredient(string $nama, string $kategori, float $harga): Menu
     {
+        // Menyiapkan menu dengan satu bahan resep untuk permintaan pesanan yang valid.
         $menu = Menu::create([
             'nama_menu' => $nama,
             'kategori' => $kategori,

@@ -3,6 +3,7 @@
 @section('title', 'Edit Pesanan')
 
 @section('content')
+    {{-- Form menyusun ulang item pesanan aktif; controller/service memvalidasi status dan stok saat simpan. --}}
     <div class="mb-7">
         <a href="{{ route('kasir.pesanan.show', $pesanan->id_pesanan) }}"
            class="text-sm text-amber-800 hover:text-amber-950">
@@ -16,6 +17,7 @@
         </p>
     </div>
 
+    {{-- Method spoofing mengirim PUT melalui form HTML yang hanya mendukung GET/POST. --}}
     <form action="{{ route('kasir.pesanan.update', $pesanan->id_pesanan) }}" method="POST"
           class="space-y-6">
         @csrf
@@ -99,6 +101,7 @@
     </form>
 
     <script>
+        // Isi awal berasal dari item lama (atau input gagal terakhir) agar form dapat diedit kembali.
         document.addEventListener('DOMContentLoaded', function () {
             const list = document.getElementById('order-items');
             const options = document.getElementById('menu-options').innerHTML;
@@ -109,6 +112,7 @@
             ])->values()));
 
             function addItem(item = {}) {
+                // Bangun satu baris input dengan nama items[index][...] agar sesuai format validasi server.
                 const index = list.children.length;
                 const row = document.createElement('tr');
                 const menuCell = document.createElement('td');
@@ -143,6 +147,7 @@
                 remove.textContent = 'Hapus';
                 remove.className = 'font-semibold text-red-700 hover:text-red-900';
                 remove.addEventListener('click', function () {
+                    // Setelah baris dihapus, susun ulang indeks field agar semua item terbaca berurutan.
                     row.remove();
                     Array.from(list.children).forEach(function (itemRow, newIndex) {
                         const selects = itemRow.querySelectorAll('select');
@@ -164,6 +169,7 @@
                 list.appendChild(row);
 
                 function updateUkuran() {
+                    // Ukuran hanya diwajibkan untuk kategori minuman; selain itu selalu gunakan Regular.
                     const isMinuman = menu.selectedOptions[0]?.dataset.kategori?.trim().toLowerCase() === 'minuman';
                     ukuranCell.hidden = !isMinuman;
                     ukuran.disabled = !isMinuman;

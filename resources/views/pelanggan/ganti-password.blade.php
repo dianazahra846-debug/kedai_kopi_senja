@@ -3,6 +3,7 @@
 @section('title', 'Ganti Password')
 
 @section('content')
+    {{-- Form pelanggan memakai endpoint khusus pelanggan dan aturan validasi yang sama dengan staf. --}}
     <h1>Ganti Password</h1>
     <p class="muted">Gunakan password lama untuk mengatur password baru.</p>
     <form action="{{ route('pelanggan.ganti-password.update') }}" method="POST" class="card">

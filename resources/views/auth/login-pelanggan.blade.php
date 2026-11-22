@@ -10,6 +10,7 @@
 </head>
 <body class="bg-slate-50 flex items-center justify-center min-h-screen">
 
+    <!-- Form masuk pelanggan dipakai oleh website dan menjadi halaman awal WebView APK. -->
     <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-md border border-slate-100">
         <div class="text-center mb-6">
             <img src="{{ asset('images/kedai-kopi-senja.png') }}" alt="Logo Kedai Kopi Senja"
@@ -18,7 +19,7 @@
             <p class="text-sm text-slate-500 mt-1">Silakan masukkan nomor HP dan password kamu</p>
         </div>
 
-        <!-- Menampilkan Pesan Error jika Gagal Login / Validasi -->
+        <!-- Laravel mengirim error validasi/autentikasi kembali ke halaman ini. -->
         @if ($errors->any())
             <div class="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg">
                 <ul class="list-disc pl-4 space-y-1">
@@ -29,7 +30,7 @@
             </div>
         @endif
 
-        <!-- Form Login yang mengarah ke route login pelanggan -->
+        <!-- Nomor HP dan password dikirim ke route pelanggan.login.post. -->
         <form action="{{ route('pelanggan.login.post') }}" method="POST" class="space-y-4">
             @csrf
 

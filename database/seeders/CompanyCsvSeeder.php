@@ -13,12 +13,14 @@ use RuntimeException;
 
 class CompanyCsvSeeder extends Seeder
 {
+    // Menyamakan variasi nama bahan tertentu antara data resep dan katalog CSV.
     private const RECIPE_INGREDIENT_ALIASES = [
         'biji kopi arabica' => 'Biji kopi arabika',
     ];
 
     public function run(): void
     {
+        // Seluruh seed katalog dijalankan atomik agar kegagalan tidak meninggalkan data parsial.
         DB::transaction(function (): void {
             $kategoriByNama = $this->seedKategori();
             $newBahanNames = [];
@@ -41,6 +43,7 @@ class CompanyCsvSeeder extends Seeder
 
     private function seedKategori(): array
     {
+        // Upsert kategori berdasarkan kode dan siapkan indeks berdasarkan nama yang dinormalisasi.
         $kategoriByNama = [];
 
         foreach ($this->readCsv('master_kategori_menu.csv') as $row) {
@@ -57,6 +60,7 @@ class CompanyCsvSeeder extends Seeder
 
     private function seedBahan(array &$newBahanNames): array
     {
+        // Impor bahan dengan satuan dasar; stok lama tidak ditimpa saat seed dijalankan kembali.
         $bahanByNama = [];
 
         foreach ($this->readCsv('bahan.csv') as $row) {
@@ -103,6 +107,7 @@ class CompanyCsvSeeder extends Seeder
 
     private function applyDemoStock(array $bahanByNama, array $newBahanNames): void
     {
+        // Data stok demo hanya diterapkan ke bahan yang baru dibuat pada proses ini.
         foreach ($this->readCsv('seed_stok_demo.csv') as $row) {
             $name = $this->canonicalIngredientName($row['nama_bahan']);
             $bahan = $bahanByNama[$this->normalizeName($name)] ?? null;
@@ -128,6 +133,7 @@ class CompanyCsvSeeder extends Seeder
 
     private function seedMenu(array $kategoriByNama): array
     {
+        // Hubungkan setiap menu ke kategori, lalu perbarui katalog berdasarkan kode/nama.
         $menuByKode = [];
 
         foreach ($this->readCsv('menu.csv') as $row) {
@@ -166,6 +172,7 @@ class CompanyCsvSeeder extends Seeder
 
     private function seedResep(array $menuByKode, array &$bahanByNama, array $menuIdsWithOrders): void
     {
+        // Jangan menghapus atau mengganti resep menu yang sudah memiliki transaksi.
         $menuIds = array_map(
             static fn (Menu $menu): int => (int) $menu->id_menu,
             array_values($menuByKode)
@@ -251,6 +258,7 @@ class CompanyCsvSeeder extends Seeder
 
     private function readCsv(string $filename): array
     {
+        // Baca CSV lokal, validasi header/jumlah kolom, dan selalu tutup file setelah dipakai.
         $path = database_path('seeders/data/'.$filename);
         $handle = fopen($path, 'rb');
 
@@ -292,6 +300,7 @@ class CompanyCsvSeeder extends Seeder
 
     private function normalizeQuantity(float $amount, string $unit): array
     {
+        // Ubah satuan berat/volume ke g/ml; pcs tetap sebagai satuan hitungan.
         if ($amount < 0) {
             throw new RuntimeException('Takaran dan stok tidak boleh negatif.');
         }
@@ -308,6 +317,7 @@ class CompanyCsvSeeder extends Seeder
 
     private function parseNumber(string $value, string $field): float
     {
+        // Pastikan kolom numerik pada CSV bisa dihitung sebelum dikonversi menjadi float.
         if (! is_numeric($value)) {
             throw new RuntimeException("Nilai {$field} '{$value}' bukan angka yang valid.");
         }
@@ -317,6 +327,7 @@ class CompanyCsvSeeder extends Seeder
 
     private function canonicalIngredientName(string $name): string
     {
+        // Terapkan alias untuk menghubungkan nama bahan resep dengan ejaan katalog.
         $trimmed = trim($name);
 
         return self::RECIPE_INGREDIENT_ALIASES[$this->normalizeName($trimmed)] ?? $trimmed;
@@ -324,6 +335,7 @@ class CompanyCsvSeeder extends Seeder
 
     private function findBahanByName(string $name): ?Bahan
     {
+        // Pencarian tidak membedakan kapitalisasi atau spasi di awal/akhir nama.
         return Bahan::whereRaw('LOWER(TRIM(nama_bahan)) = ?', [
             $this->normalizeName($name),
         ])->first();
@@ -331,6 +343,7 @@ class CompanyCsvSeeder extends Seeder
 
     private function normalizeName(string $name): string
     {
+        // Bentuk nama kanonis dipakai saat membandingkan data dari berbagai file CSV.
         return strtolower(trim($name));
     }
 }

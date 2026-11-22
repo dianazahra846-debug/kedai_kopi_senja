@@ -7,6 +7,7 @@ use Monolog\Processor\PsrLogMessageProcessor;
 
 return [
 
+    // Channel default menggabungkan channel lain sesuai LOG_STACK dan lokasi log di storage/logs.
     /*
     |--------------------------------------------------------------------------
     | Default Log Channel
@@ -50,6 +51,7 @@ return [
     |
     */
 
+    // Masing-masing channel memilih tujuan dan level minimum pencatatan log.
     'channels' => [
 
         'stack' => [

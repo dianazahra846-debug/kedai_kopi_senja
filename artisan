@@ -6,10 +6,10 @@ use Symfony\Component\Console\Input\ArgvInput;
 
 define('LARAVEL_START', microtime(true));
 
-// Register the Composer autoloader...
+// Muat autoloader Composer agar class Laravel dan dependency dapat ditemukan.
 require __DIR__.'/vendor/autoload.php';
 
-// Bootstrap Laravel and handle the command...
+// Siapkan aplikasi lalu teruskan argumen terminal ke command Artisan.
 /** @var Application $app */
 $app = require_once __DIR__.'/bootstrap/app.php';
 

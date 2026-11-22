@@ -3,6 +3,7 @@
 @section('title', 'Harga Bahan Supplier')
 
 @section('content')
+    {{-- Halaman menampilkan harga tersimpan dan meminta controller menyinkronkan data dari API supplier. --}}
     <div class="mb-7">
         <h2 class="text-2xl font-bold text-stone-800">Harga Bahan Supplier</h2>
         <p class="mt-1 text-stone-500">Jika supplier tidak tersedia, sistem tetap memakai harga terakhir yang tersimpan.</p>
@@ -14,6 +15,7 @@
         @csrf
         <button class="rounded-lg bg-amber-900 px-5 py-3 font-semibold text-white">Perbarui Harga dari Supplier</button>
     </form>
+    {{-- Harga lokal tetap ditampilkan termasuk waktu update terakhir jika API sedang tidak tersedia. --}}
     <section class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">

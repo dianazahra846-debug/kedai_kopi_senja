@@ -3,11 +3,13 @@
 @section('title', 'Kelola Bahan')
 
 @section('content')
+    {{-- Halaman ini menggabungkan peringatan stok, form tambah, pencarian, dan pengelolaan bahan. --}}
     <div class="mb-7">
         <h2 class="text-2xl font-bold text-stone-800">Kelola Bahan</h2>
         <p class="mt-1 text-stone-500">Daftar bahan baku dan stok kedai.</p>
     </div>
 
+    {{-- Bahan ditandai menipis jika jumlahnya kurang dari batas minimum yang disimpan. --}}
     @if($bahanMenipis->isNotEmpty())
         <div class="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-950">
             <h3 class="font-bold">Peringatan: {{ $bahanMenipis->count() }} bahan menipis atau habis</h3>
@@ -17,6 +19,7 @@
         </div>
     @endif
 
+    {{-- Form tambah tidak mengisi stok awal; penambahan stok dicatat lewat menu stok masuk. --}}
     <div class="mb-6 rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
         <h3 class="mb-4 text-lg font-bold text-stone-800">Tambah Bahan</h3>
 
@@ -60,6 +63,7 @@
         </form>
     </div>
 
+    {{-- Tabel mendukung pencarian, pengubahan inline, dan penghapusan yang divalidasi controller. --}}
     <div class="rounded-xl border border-stone-200 bg-white shadow-sm">
         <div class="flex flex-col gap-4 border-b border-stone-200 p-5 sm:flex-row sm:items-center sm:justify-between">
             <h3 class="text-lg font-bold text-stone-800">Daftar Bahan ({{ $bahans->count() }})</h3>

@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Izin ini diperlukan WebView untuk mengakses website melalui jaringan. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Pengaturan utama aplikasi Android dan tampilan yang dibuka saat aplikasi dijalankan. -->
     <application
         android:allowBackup="false"
         android:label="@string/app_name"
@@ -11,6 +13,7 @@
             android:name=".MainActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="true">
+            <!-- Menetapkan MainActivity sebagai halaman awal dari ikon launcher. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

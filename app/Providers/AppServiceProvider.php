@@ -11,6 +11,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Belum ada binding service khusus; dependency saat ini memakai mekanisme default Laravel.
         //
     }
 
@@ -19,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Belum ada proses bootstrap tambahan untuk aplikasi.
         //
     }
 }

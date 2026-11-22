@@ -5,6 +5,7 @@
 
 @section('content')
 
+{{-- Halaman detail menampilkan ringkasan transaksi dan menyediakan aksi sesuai status pesanan. --}}
 <div class="mb-7">
     <a href="{{ route('kasir.pesanan.index') }}"
        class="text-amber-800 hover:text-amber-950 text-sm">
@@ -45,7 +46,7 @@
     </div>
 </div>
 
-{{-- Informasi Pesanan --}}
+{{-- Identitas transaksi membantu Kasir memastikan pesanan, meja, dan cara bayar yang benar. --}}
 <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
 
     <div class="bg-white border border-stone-200 rounded-xl p-5 shadow-sm">
@@ -71,7 +72,7 @@
 
 </div>
 
-{{-- Data Transaksi --}}
+{{-- Rincian item menggunakan snapshot harga dan diskon yang tersimpan di database. --}}
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
     <div class="lg:col-span-2 bg-white border border-stone-200 rounded-xl shadow-sm overflow-hidden">
@@ -148,7 +149,7 @@
 
     </div>
 
-    {{-- Ringkasan Pembayaran --}}
+    {{-- Total pembayaran memisahkan subtotal, diskon, service, dan pajak sesuai perhitungan server. --}}
     <div class="space-y-6">
 
         <div class="bg-white border border-stone-200 rounded-xl p-6 shadow-sm">
@@ -207,7 +208,7 @@
 
         </div>
 
-        {{-- Aksi Pesanan --}}
+        {{-- Perubahan status berurutan; pembatalan tersedia hanya saat pesanan masih Baru. --}}
         <div class="bg-white border border-stone-200 rounded-xl p-6 shadow-sm">
 
             <h3 class="font-bold text-lg text-stone-800 mb-4">
@@ -282,6 +283,7 @@
 
 </div>
 
+{{-- Versi struk terpisah ditampilkan saat dicetak agar tampilan layar tidak ikut tercetak. --}}
 <div id="printable-receipt">
     <div class="receipt">
         <header class="receipt-header">
@@ -339,6 +341,7 @@
 </div>
 
 <style>
+    /* Sembunyikan struk di layar biasa; aturan print menampilkan hanya isi struk. */
     #printable-receipt {
         display: none;
     }

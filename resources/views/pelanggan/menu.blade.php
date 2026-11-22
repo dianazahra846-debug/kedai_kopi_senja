@@ -3,10 +3,12 @@
 @section('title', 'Menu')
 
 @section('content')
+    {{-- Halaman ini menyediakan alur pelanggan memilih menu, meja, ukuran, dan metode bayar. --}}
     <h1>Pesan Menu</h1>
     <p class="muted">Pilih menu dan jumlah porsi. Harga yang tampil disimpan pada pesanan saat dibuat.</p>
     <div class="notice warning">Happy Hour 14.00-16.00: diskon 20% untuk menu Minuman. Promo diterapkan otomatis saat pesanan dibuat.</div>
     @if($pesananAktif)
+        {{-- Pesanan berstatus Baru membatasi pembuatan transaksi berikutnya sampai diproses Kasir. --}}
         <section class="card">
             <h2>Pesanan Baru Anda masih aktif</h2>
             <p>Anda hanya dapat memiliki satu pesanan berstatus Baru. Tunggu kasir memproses pesanan ini sebelum membuat pesanan berikutnya.</p>
@@ -15,6 +17,7 @@
             </a>
         </section>
     @else
+    {{-- Data form dikirim ke controller pelanggan; PesananService menghitung harga dan stok di server. --}}
     <form action="{{ route('pelanggan.pesanan.store') }}" method="POST">
         @csrf
         <div class="grid two">
@@ -33,6 +36,7 @@
             </label>
         </div>
 
+        {{-- Status ketersediaan berasal dari model Menu dan menentukan apakah pilihan dapat dicentang. --}}
         @forelse($menus as $index => $menu)
             @php($ketersediaan = $menu->cekKetersediaan())
             <article class="card">

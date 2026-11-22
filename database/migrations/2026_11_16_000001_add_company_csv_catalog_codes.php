@@ -4,10 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Menambahkan kode katalog untuk impor CSV dan hubungan menu dengan master kategori.
 return new class extends Migration
 {
     public function up(): void
     {
+        // Kode bersifat unik; kategori memakai kode sebagai kunci relasi dari menu.
         Schema::create('kategori_menus', function (Blueprint $table) {
             $table->string('kode_kategori', 20)->primary();
             $table->string('nama_kategori', 50)->unique();

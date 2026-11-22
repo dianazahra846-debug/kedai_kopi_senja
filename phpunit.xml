@@ -4,6 +4,7 @@
          bootstrap="vendor/autoload.php"
          colors="true"
 >
+    <!-- Pisahkan pengujian unit dan feature, lalu jalankan aplikasi dengan database SQLite sementara. -->
     <testsuites>
         <testsuite name="Unit">
             <directory>tests/Unit</directory>
@@ -18,6 +19,7 @@
         </include>
     </source>
     <php>
+        <!-- Nilai environment ini menghindari layanan eksternal dan menyederhanakan proses pengujian. -->
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

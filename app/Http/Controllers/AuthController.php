@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    // --- LOGIN STAF (KASIR & MANAJER) ---
+    // Menampilkan form masuk khusus staf agar akun pelanggan tidak dipakai di area internal.
     public function showLoginStaf()
     {
         return view('auth.login-staf');
@@ -17,6 +17,7 @@ class AuthController extends Controller
 
     public function loginStaf(Request $request)
     {
+        // Validasi kredensial, lalu batasi pencarian ke peran Kasir dan Manajer.
         $credentials = $request->validate([
             'username' => 'required|string',
             'password' => 'required|string',
@@ -28,10 +29,11 @@ class AuthController extends Controller
             ->first();
 
         if ($user && Hash::check($credentials['password'], $user->password)) {
+            // Regenerasi sesi setelah login melindungi sesi dari session fixation.
             Auth::login($user);
             $request->session()->regenerate();
 
-            // Arahkan sesuai role (Wireframe K02 & M02)
+            // Buka halaman awal berdasarkan peran pengguna yang berhasil masuk.
             return $user->role === 'Manajer'
                 ? redirect()->route('manajer.bahan.index')
                 : redirect()->route('kasir.pesanan.create');
@@ -40,7 +42,7 @@ class AuthController extends Controller
         return back()->withErrors(['username' => 'Username atau password salah'])->onlyInput('username');
     }
 
-    // --- LOGIN & REGISTER PELANGGAN ---
+    // Menampilkan form masuk pelanggan, yang juga menjadi pintu masuk aplikasi Android.
     public function showLoginPelanggan()
     {
         return view('auth.login-pelanggan');
@@ -48,6 +50,7 @@ class AuthController extends Controller
 
     public function loginPelanggan(Request $request)
     {
+        // Nomor HP harus berupa 10-15 digit; hanya akun pelanggan yang dapat masuk di form ini.
         $credentials = $request->validate([
             'no_hp' => ['required', 'string', 'regex:/\A[0-9]{10,15}\z/'],
             'password' => 'required|string',
@@ -64,6 +67,7 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             if ($user->wajib_ganti_password) {
+                // Akun hasil reset harus mengganti kata sandi sebelum mengakses menu.
                 return redirect()->route('pelanggan.ganti-password');
             }
 
@@ -80,6 +84,7 @@ class AuthController extends Controller
 
     public function registerPelanggan(Request $request)
     {
+        // Validasi data baru dan simpan kata sandi dalam bentuk hash, bukan teks asli.
         $validated = $request->validate([
             'nama' => 'required|string|max:100',
             'no_hp' => ['required', 'string', 'regex:/\A[0-9]{10,15}\z/', 'unique:users,no_hp'],
@@ -104,7 +109,7 @@ class AuthController extends Controller
         return redirect()->route('pelanggan.menu');
     }
 
-    // --- GANTI PASSWORD (SEMUA ROLE) ---
+    // Mengganti kata sandi akun aktif setelah memeriksa kata sandi lama.
     public function updatePassword(Request $request)
     {
         $request->validate([
@@ -117,6 +122,7 @@ class AuthController extends Controller
 
         $user = Auth::user();
 
+        // Tanpa kecocokan kata sandi lama, perubahan tidak diteruskan.
         if (! Hash::check($request->password_lama, $user->password)) {
             return back()->withErrors(['password_lama' => 'Password lama salah']);
         }
@@ -135,6 +141,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        // Simpan peran hanya untuk menentukan halaman masuk tujuan setelah sesi dihapus.
         $role = Auth::user()->role ?? 'Pelanggan';
         Auth::logout();
         $request->session()->invalidate();

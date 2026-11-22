@@ -13,10 +13,10 @@ use App\Http\Controllers\Manajer\StokMasukController;
 use App\Http\Controllers\Pelanggan\PesananPelangganController;
 use Illuminate\Support\Facades\Route;
 
-// HALAMAN AWAL WEBSITE
+// Arahkan alamat akar website ke form masuk staf.
 Route::get('/', fn () => redirect()->route('login'));
 
-// AUTHENTIKASI
+// Rute masuk/daftar hanya tersedia bagi pengguna yang belum memiliki sesi login.
 Route::middleware('guest')->group(function () {
 
     // Login Staf
@@ -40,12 +40,12 @@ Route::middleware('guest')->group(function () {
         ->name('pelanggan.register.post');
 });
 
-// LOGOUT
+// Keluar menghapus sesi dan token CSRF akun aktif.
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// GANTI PASSWORD STAF
+// Pengguna internal yang sudah login dapat membuka form dan mengirim perubahan kata sandi.
 Route::middleware(['auth', 'role:Kasir,Manajer'])->group(function () {
     Route::view('/akun/password', 'akun.ganti-password')
         ->name('akun.password');
@@ -54,7 +54,7 @@ Route::middleware(['auth', 'role:Kasir,Manajer'])->group(function () {
         ->name('akun.password.update');
 });
 
-// AREA MANAJER
+// Seluruh rute berikut dibatasi untuk Manajer dan memakai awalan URL/nama manajer.
 Route::middleware(['auth', 'role:Manajer'])
     ->prefix('manajer')
     ->name('manajer.')
@@ -97,7 +97,7 @@ Route::middleware(['auth', 'role:Manajer'])
         Route::get('/laporan/margin', [LaporanController::class, 'margin'])->name('laporan.margin');
     });
 
-// AREA KASIR
+// Seluruh rute berikut hanya untuk Kasir, termasuk pembuatan dan pengelolaan pesanan.
 Route::middleware(['auth', 'role:Kasir'])
     ->prefix('kasir')
     ->name('kasir.')
@@ -120,7 +120,8 @@ Route::middleware(['auth', 'role:Kasir'])
         Route::post('/reset-password/{id}', [ResetPasswordController::class, 'reset'])->name('reset-password.proses');
     });
 
-// AREA PELANGGAN (INTEGRASI APK)
+// Area web pelanggan juga menjadi tujuan WebView pada aplikasi Android.
+// Middleware memastikan akun sudah login dan kewajiban ganti kata sandi telah dipenuhi.
 Route::middleware(['auth', 'role:Pelanggan', 'wajib.ganti.password'])
     ->prefix('pelanggan')
     ->name('pelanggan.')

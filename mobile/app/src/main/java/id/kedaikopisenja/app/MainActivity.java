@@ -21,6 +21,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 public class MainActivity extends Activity {
+    // WebView memuat website pelanggan; state terpisah menampilkan progres dan kendala koneksi.
     private WebView webView;
     private ProgressBar progressBar;
     private TextView errorMessage;
@@ -31,12 +32,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Ambil host dan path aplikasi dari URL dasar agar navigasi WebView bisa dibatasi.
         Uri appBase = Uri.parse(getString(R.string.base_url));
         appHost = appBase.getHost();
         appPath = appBase.getPath() == null ? "" : appBase.getPath();
         while (appPath.endsWith("/") && !appPath.isEmpty()) {
             appPath = appPath.substring(0, appPath.length() - 1);
         }
+        // Samakan warna bilah sistem dengan tema kedai.
         getWindow().setStatusBarColor(Color.rgb(69, 26, 3));
         getWindow().setNavigationBarColor(Color.rgb(69, 26, 3));
 
@@ -53,6 +56,7 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
+        // JavaScript dan DOM storage dibutuhkan fitur website; akses file dan konten lokal ditutup.
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
@@ -63,12 +67,14 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new android.webkit.WebChromeClient() {
             @Override
             public void onProgressChanged(WebView view, int progress) {
+                // Tampilkan indikator saat halaman belum selesai dimuat.
                 progressBar.setProgress(progress);
                 progressBar.setVisibility(progress < 100 ? View.VISIBLE : View.GONE);
             }
 
             @Override
             public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+                // Dialog konfirmasi hanya boleh berasal dari halaman website yang dipercaya.
                 if (!isTrustedPage(Uri.parse(url))) {
                     result.cancel();
                     return true;
@@ -109,6 +115,7 @@ public class MainActivity extends Activity {
         ));
 
         setContentView(container);
+        // Pulihkan halaman saat rotasi; pada awal aplikasi buka form login pelanggan.
         if (savedInstanceState == null) {
             webView.loadUrl(getCustomerLoginUrl());
         } else {
@@ -118,6 +125,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
+        // Simpan riwayat WebView agar navigasi tidak hilang saat Activity dibuat ulang.
         webView.saveState(outState);
         super.onSaveInstanceState(outState);
     }
@@ -125,6 +133,7 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        // Tombol kembali Android menavigasi riwayat website sebelum menutup Activity.
         if (webView.canGoBack()) {
             webView.goBack();
         } else {
@@ -133,6 +142,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean isTrustedPage(Uri uri) {
+        // Hanya HTTPS pada host dan path dasar yang dikonfigurasi boleh dibuka di dalam WebView.
         String path = uri.getPath();
         return "https".equalsIgnoreCase(uri.getScheme())
                 && appHost != null
@@ -143,6 +153,7 @@ public class MainActivity extends Activity {
     }
 
     private String getCustomerLoginUrl() {
+        // Pastikan URL dasar tidak berakhiran garis miring ganda sebelum menambah rute login.
         String baseUrl = getString(R.string.base_url);
         while (baseUrl.endsWith("/")) {
             baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
@@ -153,6 +164,7 @@ public class MainActivity extends Activity {
     private final class CustomerWebViewClient extends WebViewClient {
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            // Menolak navigasi ke host atau jalur di luar website pelanggan.
             return !isTrustedPage(request.getUrl());
         }
 
@@ -163,6 +175,7 @@ public class MainActivity extends Activity {
 
         @Override
         public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+            // Sembunyikan pesan gangguan ketika halaman baru mulai dimuat.
             errorMessage.setVisibility(View.GONE);
             retryButton.setVisibility(View.GONE);
         }
@@ -173,6 +186,7 @@ public class MainActivity extends Activity {
                 WebResourceRequest request,
                 WebResourceError error
         ) {
+            // Tampilkan pesan dan tombol ulang hanya untuk kegagalan halaman utama, bukan aset kecil.
             if (request.isForMainFrame()) {
                 errorMessage.setVisibility(View.VISIBLE);
                 retryButton.setVisibility(View.VISIBLE);

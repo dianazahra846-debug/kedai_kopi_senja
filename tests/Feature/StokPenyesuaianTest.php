@@ -12,6 +12,7 @@ class StokPenyesuaianTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Alasan wajib agar setiap perubahan stok dapat ditelusuri.
     public function test_manager_must_provide_a_reason_for_stock_adjustments(): void
     {
         $manajer = $this->makeUser('Manajer');
@@ -29,6 +30,7 @@ class StokPenyesuaianTest extends TestCase
         $this->assertSame(10.0, (float) $bahan->fresh()->stok);
     }
 
+    // Memastikan bahan rusak mengurangi stok dan opname dapat menambah stok dengan audit.
     public function test_manager_can_record_damaged_stock_and_stocktake_adjustments(): void
     {
         $manajer = $this->makeUser('Manajer');
@@ -76,6 +78,7 @@ class StokPenyesuaianTest extends TestCase
         $this->assertSame(2, PenyesuaianStok::count());
     }
 
+    // Pengurangan yang melebihi stok ditolak dan tidak membuat catatan audit.
     public function test_stock_adjustment_cannot_reduce_stock_below_zero(): void
     {
         $manajer = $this->makeUser('Manajer');
@@ -97,6 +100,7 @@ class StokPenyesuaianTest extends TestCase
         $this->assertDatabaseCount('penyesuaian_stoks', 0);
     }
 
+    // Akses stok dibatasi sehingga Kasir tidak dapat mencatat penyesuaian.
     public function test_cashier_cannot_adjust_inventory(): void
     {
         $kasir = $this->makeUser('Kasir');
@@ -117,6 +121,7 @@ class StokPenyesuaianTest extends TestCase
 
     private function makeUser(string $role): User
     {
+        // Membuat pengguna dengan role yang dibutuhkan skenario.
         return User::create([
             'nama' => "{$role} Pengujian",
             'username' => strtolower($role).'-'.fake()->unique()->numerify('####'),
@@ -127,6 +132,7 @@ class StokPenyesuaianTest extends TestCase
 
     private function makeBahan(): Bahan
     {
+        // Membuat bahan uji dengan saldo awal yang diketahui.
         return Bahan::factory()->create([
             'nama_bahan' => 'Susu Pengujian',
             'satuan_dasar' => 'ml',

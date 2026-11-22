@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Http;
 
 class BahanController extends Controller
 {
+    // Menampilkan katalog bahan dan daftar bahan yang stoknya di bawah batas minimum.
     public function index(Request $request)
     {
         $query = Bahan::query();
@@ -29,6 +30,7 @@ class BahanController extends Controller
 
     public function store(Request $request)
     {
+        // Bahan baru dimulai dari stok nol; stok bertambah melalui transaksi stok masuk.
         $request->validate([
             'nama_bahan' => 'required|string|max:100',
             'satuan_dasar' => 'required|in:g,ml,pcs',
@@ -54,6 +56,7 @@ class BahanController extends Controller
 
     public function update(Request $request, $id)
     {
+        // Validasi perubahan dan cegah satuan berubah jika bahan sudah memiliki stok/resep.
         $bahan = Bahan::findOrFail($id);
         $validated = $request->validate([
             'nama_bahan' => 'required|string|max:100',
@@ -90,6 +93,7 @@ class BahanController extends Controller
 
     public function destroy(int $id): RedirectResponse
     {
+        // Pertahankan data yang masih memiliki stok, resep, atau riwayat transaksi.
         $bahan = Bahan::findOrFail($id);
 
         if ((float) $bahan->stok > 0) {
@@ -111,7 +115,7 @@ class BahanController extends Controller
         return back()->with('success', 'Bahan berhasil dihapus.');
     }
 
-    // Halaman Harga Bahan & Sinkronisasi Supplier (Wireframe M08a & M08b)
+    // Menampilkan harga bahan lokal dan waktu sinkronisasi supplier terakhir.
     public function hargaSupplier()
     {
         $bahans = Bahan::orderBy('nama_bahan')->get();
@@ -122,6 +126,7 @@ class BahanController extends Controller
 
     public function sinkronHarga()
     {
+        // Baca alamat API dan kunci dari konfigurasi; kegagalan tidak menghapus harga lokal.
         $url = config('services.supplier.url');
         if (! $url) {
             return $this->supplierFallback('URL Supplier belum dikonfigurasi.');
@@ -145,6 +150,7 @@ class BahanController extends Controller
         }
 
         $hargaBahan = [];
+        // Cocokkan nama dari API dengan katalog lokal dan tolak respons yang tidak valid.
         foreach ($dataHarga as $item) {
             if (! is_array($item)
                 || ! isset($item['nama_bahan'], $item['harga_per_satuan'])
@@ -179,6 +185,7 @@ class BahanController extends Controller
         return back()->with('success', 'Harga Supplier berhasil diperbarui pada '.$waktuSekarang->format('d M Y, H:i').'.');
     }
 
+    // Menjelaskan kegagalan supplier sambil mempertahankan harga terakhir yang tersimpan.
     private function supplierFallback(string $reason)
     {
         $terakhir = Bahan::max('harga_diperbarui_pada');

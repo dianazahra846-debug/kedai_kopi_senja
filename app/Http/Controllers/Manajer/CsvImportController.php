@@ -11,6 +11,7 @@ use Illuminate\View\View;
 
 class CsvImportController extends Controller
 {
+    // Menampilkan halaman unggah data katalog dari file CSV.
     public function index(): View
     {
         return view('manajer.import-csv.index');
@@ -18,12 +19,14 @@ class CsvImportController extends Controller
 
     public function store(Request $request, CsvCatalogImporter $importer): RedirectResponse
     {
+        // Batasi jenis dan format file sebelum menyerahkan parsing kepada service importer.
         $validated = $request->validate([
             'jenis' => ['required', 'in:menu,bahan'],
             'file' => ['required', 'file', 'mimes:csv,txt', 'extensions:csv', 'max:5120'],
         ]);
 
         $path = $request->file('file')->getRealPath();
+        // Real path diperlukan agar importer membaca berkas unggahan sementara secara langsung.
         if (! is_string($path)) {
             throw ValidationException::withMessages([
                 'file' => 'File CSV tidak dapat dibaca.',

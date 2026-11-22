@@ -17,6 +17,7 @@ class ExampleTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Memastikan alamat utama mengarahkan pengunjung ke form login staf.
     public function test_the_homepage_redirects_to_the_staff_login(): void
     {
         $response = $this->get('/');
@@ -24,6 +25,7 @@ class ExampleTest extends TestCase
         $response->assertRedirectToRoute('login');
     }
 
+    // Menguji login Manajer, arah redirect, dan halaman bahan setelah autentikasi.
     public function test_a_manager_can_log_in_and_open_the_ingredient_page(): void
     {
         User::create([
@@ -45,6 +47,7 @@ class ExampleTest extends TestCase
             ->assertSee('Kelola Bahan');
     }
 
+    // Setiap role diarahkan ke beranda yang sesuai, termasuk pelanggan wajib ganti sandi.
     public function test_authenticated_users_are_redirected_to_their_role_home_from_login(): void
     {
         $manager = User::create([
@@ -87,6 +90,7 @@ class ExampleTest extends TestCase
             ->assertRedirect(route('pelanggan.ganti-password'));
     }
 
+    // Memastikan form login kedua role menampilkan logo dan kontrol sandi.
     public function test_staff_and_customer_login_pages_have_password_toggles_and_the_brand_logo(): void
     {
         $this->get(route('login'))
@@ -100,6 +104,7 @@ class ExampleTest extends TestCase
             ->assertSee('images/kedai-kopi-senja.png');
     }
 
+    // Struk dapat dicetak tetapi tidak membocorkan nama Kasir pembuat transaksi.
     public function test_cashier_can_print_a_receipt_without_showing_the_cashier_name(): void
     {
         $cashier = User::create([
@@ -141,6 +146,7 @@ class ExampleTest extends TestCase
             ->assertDontSee('<div><span>Kasir</span>', false);
     }
 
+    // Menu Manajer dan laporan utamanya hanya dapat dibuka melalui akun yang sesuai.
     public function test_a_manager_can_open_the_management_and_reporting_pages(): void
     {
         $manager = User::create([
@@ -198,6 +204,7 @@ class ExampleTest extends TestCase
             ->assertSee('Habis');
     }
 
+    // Bahan di bawah batas minimum ditandai pada halaman pengelolaan.
     public function test_manager_material_page_warns_when_stock_is_below_minimum(): void
     {
         $manager = User::create([
@@ -221,6 +228,7 @@ class ExampleTest extends TestCase
             ->assertSee('Bahan Hampir Habis');
     }
 
+    // Perubahan batas minimum tersimpan dan nama bahan dinormalisasi saat mengecek duplikasi.
     public function test_manager_can_change_material_minimum_and_duplicate_names_are_rejected_after_normalization(): void
     {
         $manager = User::create([
@@ -272,6 +280,7 @@ class ExampleTest extends TestCase
             ->assertDontSee('bahan menipis atau habis');
     }
 
+    // Pembelian menambah saldo stok sekaligus mencatat harga dan pengeluaran.
     public function test_manager_purchase_entry_increases_stock_and_records_expense(): void
     {
         $manager = User::create([
@@ -308,6 +317,7 @@ class ExampleTest extends TestCase
             ->assertSee('Invoice supplier 123');
     }
 
+    // Gangguan koneksi supplier tidak mengganti harga lokal terakhir.
     public function test_supplier_outage_keeps_the_last_saved_ingredient_price(): void
     {
         $manager = User::create([
@@ -336,6 +346,7 @@ class ExampleTest extends TestCase
         $this->assertEquals($updatedAt, $bahan->fresh()->harga_diperbarui_pada);
     }
 
+    // Respons error supplier menampilkan fallback dan waktu pembaruan harga terakhir.
     public function test_supplier_server_error_falls_back_to_the_last_price_and_shows_its_date(): void
     {
         $manager = User::create([
@@ -369,6 +380,7 @@ class ExampleTest extends TestCase
         $this->assertEquals($updatedAt, $bahan->fresh()->harga_diperbarui_pada);
     }
 
+    // Permintaan supplier memakai API key dan menyimpan harga bahan yang cocok.
     public function test_supplier_sync_sends_api_key_and_saves_matching_prices_and_update_time(): void
     {
         $manager = User::create([
@@ -414,6 +426,7 @@ class ExampleTest extends TestCase
             ->assertSee($bahan->fresh()->harga_diperbarui_pada->format('d/m/Y H:i'));
     }
 
+    // Kasir dapat membuka fitur pencarian akun pelanggan untuk proses reset sandi.
     public function test_a_cashier_can_open_the_customer_password_reset_page(): void
     {
         $cashier = User::create([
@@ -429,6 +442,7 @@ class ExampleTest extends TestCase
             ->assertSee('Cari Akun Pelanggan');
     }
 
+    // Pelanggan masuk, melihat menu, dan membuat pesanan melalui halaman yang tersedia.
     public function test_customer_can_login_browse_menu_and_place_an_order_without_recipe_details(): void
     {
         $customer = User::create([
@@ -483,6 +497,7 @@ class ExampleTest extends TestCase
             ->assertSee('Rp 20.000');
     }
 
+    // Pesanan Kasir tersimpan bersama rincian dan mengurangi stok berdasarkan resep.
     public function test_a_cashier_can_save_an_order_and_stock_is_deducted(): void
     {
         [$cashier, $menu, $bahan] = $this->createCashierMenuAndIngredient();
@@ -520,6 +535,7 @@ class ExampleTest extends TestCase
         $this->assertSame(80.0, (float) $bahan->fresh()->stok);
     }
 
+    // Stok bahan yang kurang menghentikan transaksi dan menampilkan pesan validasi.
     public function test_a_cashier_cannot_save_an_order_when_ingredient_stock_is_insufficient(): void
     {
         [$cashier, $menu, $bahan] = $this->createCashierMenuAndIngredient(5, 10);
@@ -537,6 +553,7 @@ class ExampleTest extends TestCase
         $this->assertSame(5.0, (float) $bahan->fresh()->stok);
     }
 
+    // Kebutuhan bahan yang sama dijumlahkan lintas menu sebelum stok dikurangi.
     public function test_order_deduction_aggregates_shared_ingredients_across_multiple_items(): void
     {
         [$cashier, $menuPertama, $bahanBersama] = $this->createCashierMenuAndIngredient(34, 10);
@@ -595,6 +612,7 @@ class ExampleTest extends TestCase
         $this->assertSame(17.0, (float) $bahanLain->fresh()->stok);
     }
 
+    // Menu tanpa resep, nonaktif, atau kekurangan stok tidak dapat dipesan.
     public function test_menus_without_a_recipe_inactive_or_out_of_stock_are_not_orderable(): void
     {
         [$cashier, $menuHabis, $bahan] = $this->createCashierMenuAndIngredient(0, 10);
@@ -642,6 +660,7 @@ class ExampleTest extends TestCase
         $this->assertDatabaseCount('pesanans', 0);
     }
 
+    // Harga struk dan laporan memakai nilai transaksi saat itu, bukan harga katalog terbaru.
     public function test_historical_receipt_and_sales_report_keep_the_price_saved_when_ordered(): void
     {
         [$cashier, $menu] = $this->createCashierMenuAndIngredient();
@@ -693,6 +712,7 @@ class ExampleTest extends TestCase
             ->assertSee('Rp 14.000');
     }
 
+    // Status pesanan hanya maju dari Baru ke Diproses lalu Selesai.
     public function test_a_cashier_can_only_advance_an_order_through_the_allowed_statuses(): void
     {
         [$cashier, $menu] = $this->createCashierMenuAndIngredient();
@@ -726,6 +746,7 @@ class ExampleTest extends TestCase
             ->assertSessionHasErrors('status');
     }
 
+    // Pembatalan pesanan Baru mengembalikan bahan tetapi mempertahankan riwayat.
     public function test_a_cashier_can_cancel_a_new_order_and_restore_ingredient_stock(): void
     {
         [$cashier, $menu, $bahan] = $this->createCashierMenuAndIngredient();
@@ -750,6 +771,7 @@ class ExampleTest extends TestCase
         $this->assertSame(100.0, (float) $bahan->fresh()->stok);
     }
 
+    // Edit pesanan aktif mengganti rincian dan menyesuaikan saldo stok baru.
     public function test_a_cashier_can_edit_an_active_order_and_stock_is_reconciled(): void
     {
         [$cashier, $menu, $bahan] = $this->createCashierMenuAndIngredient();
@@ -793,6 +815,7 @@ class ExampleTest extends TestCase
         $this->assertSame(85.0, (float) $bahan->fresh()->stok);
     }
 
+    // Jika validasi edit gagal, stok dan rincian lama dipulihkan oleh transaksi database.
     public function test_failed_order_edit_rolls_back_old_stock_and_order_details(): void
     {
         [$cashier, $menu, $bahan] = $this->createCashierMenuAndIngredient();
@@ -821,6 +844,7 @@ class ExampleTest extends TestCase
         $this->assertSame(80.0, (float) $bahan->fresh()->stok);
     }
 
+    // Pesanan Diproses tidak dapat dibatalkan atau mengembalikan stok ulang.
     public function test_a_cashier_cannot_cancel_a_processed_order_or_restore_its_stock(): void
     {
         [$cashier, $menu, $bahan] = $this->createCashierMenuAndIngredient();
@@ -847,6 +871,7 @@ class ExampleTest extends TestCase
         $this->assertSame(80.0, (float) $bahan->fresh()->stok);
     }
 
+    // Peran Manajer tidak mendapat akses ke halaman CRUD pesanan Kasir.
     public function test_a_manager_cannot_open_cashier_order_crud_routes(): void
     {
         $manager = User::create([
@@ -861,6 +886,7 @@ class ExampleTest extends TestCase
             ->assertForbidden();
     }
 
+    // Akses langsung ke URL Manajer tetap ditolak untuk Kasir dan Pelanggan.
     public function test_manager_routes_are_forbidden_to_cashiers_and_customers_even_when_opened_directly(): void
     {
         $forbiddenManagerRoutes = [
@@ -930,6 +956,7 @@ class ExampleTest extends TestCase
         }
     }
 
+    // Nama menu pada katalog Manajer membuka halaman resep untuk menu tersebut.
     public function test_manager_can_open_a_menu_recipe_by_clicking_its_name(): void
     {
         $manager = User::create([
@@ -968,6 +995,7 @@ class ExampleTest extends TestCase
             ->assertSeeText('100,00 g');
     }
 
+    // Setelah menu baru dibuat, Manajer diarahkan untuk melengkapi resepnya.
     public function test_adding_a_menu_redirects_manager_to_its_recipe_page(): void
     {
         $manager = User::create([
@@ -998,6 +1026,7 @@ class ExampleTest extends TestCase
             ->assertSeeText('Tambah bahan untuk Kopi Baru');
     }
 
+    // Form Kasir menyembunyikan menu yang stoknya sudah di bawah batas minimum.
     public function test_cashier_order_form_hides_menu_when_ingredient_stock_is_below_minimum(): void
     {
         $cashier = User::create([
@@ -1052,6 +1081,7 @@ class ExampleTest extends TestCase
 
     private function createCashierMenuAndIngredient(float $stock = 100, float $takaran = 10): array
     {
+        // Helper menyiapkan menu Kasir dengan satu resep dan jumlah stok yang dapat diatur.
         $cashier = User::create([
             'nama' => 'Kasir Test',
             'username' => 'kasir-test',

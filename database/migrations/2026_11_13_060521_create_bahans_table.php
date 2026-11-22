@@ -5,10 +5,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Membuat penyimpanan bahan, jumlah stok, batas minimum, dan harga bahan.
 return new class extends Migration
 {
     public function up(): void
     {
+        // Stok memakai satuan dasar g, ml, atau pcs agar perhitungan resep seragam.
         Schema::create('bahans', function (Blueprint $table) {
             $table->id('id_bahan');
             $table->string('nama_bahan')->unique();

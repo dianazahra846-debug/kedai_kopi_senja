@@ -2,6 +2,7 @@
 
 return [
 
+    // Disk default dan jalur penyimpanan berkas; disk publik dipetakan melalui storage:link.
     /*
     |--------------------------------------------------------------------------
     | Default Filesystem Disk
@@ -28,6 +29,7 @@ return [
     |
     */
 
+    // Definisi local/public dipakai di server lokal; S3 tersedia bila kredensial cloud disetel.
     'disks' => [
 
         'local' => [

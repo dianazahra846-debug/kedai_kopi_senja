@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class LaporanController extends Controller
 {
-    // Laporan 1: Penjualan per Menu (Wireframe M09)
+    // Merangkum jumlah item dan pendapatan per menu pada rentang tanggal yang diminta.
     public function penjualan(Request $request)
     {
         $request->validate([
@@ -20,7 +20,7 @@ class LaporanController extends Controller
         $dari = $request->get('dari', now()->startOfMonth()->toDateString());
         $sampai = $request->get('sampai', now()->toDateString());
 
-        // Pesanan berstatus Dibatalkan tidak dihitung
+        // Pesanan batal dikecualikan agar tidak masuk ke ringkasan penjualan.
         $laporans = DB::table('detail_pesanans')
             ->join('pesanans', 'detail_pesanans.id_pesanan', '=', 'pesanans.id_pesanan')
             ->join('menus', 'detail_pesanans.id_menu', '=', 'menus.id_menu')
@@ -39,7 +39,7 @@ class LaporanController extends Controller
         return view('manajer.laporan.penjualan', compact('laporans', 'dari', 'sampai'));
     }
 
-    // Laporan 2: Bahan Menipis (Wireframe M10)
+    // Menampilkan bahan yang stoknya kurang dari batas minimum yang tercatat.
     public function bahanMenipis()
     {
         $totalBahan = Bahan::count();
@@ -48,7 +48,7 @@ class LaporanController extends Controller
         return view('manajer.laporan.bahan-menipis', compact('bahanMenipis', 'totalBahan'));
     }
 
-    // Laporan 3: Margin per Menu (Wireframe M11)
+    // Memuat resep dan harga bahan agar halaman dapat menghitung margin tiap menu.
     public function margin()
     {
         $menus = Menu::with('reseps.bahan')->has('reseps')->orderBy('nama_menu')->get();

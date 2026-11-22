@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 
 class PesananPelangganController extends Controller
 {
+    // Menampilkan menu aktif dan pesanan Baru milik pelanggan yang sedang masuk.
     public function menu()
     {
         $menus = Menu::with('reseps.bahan')->where('is_aktif', true)->orderBy('nama_menu')->get();
@@ -25,6 +26,7 @@ class PesananPelangganController extends Controller
 
     public function store(Request $request, PesananService $pesananService)
     {
+        // Validasi pilihan pelanggan lalu gunakan service yang sama dengan alur Kasir.
         $validated = $request->validate([
             'no_meja' => 'required|integer|min:1|max:10',
             'metode_bayar' => 'required|in:Tunai,QRIS',
@@ -51,7 +53,7 @@ class PesananPelangganController extends Controller
 
     public function index()
     {
-        // Hanya menampilkan pesanan milik pelanggan yang sedang login (Wireframe P12)
+        // Batasi riwayat ke ID akun aktif agar pelanggan tidak melihat pesanan orang lain.
         $pesanans = Pesanan::where('id_user', Auth::id())
             ->orderByDesc('id_pesanan')
             ->get();
@@ -61,6 +63,7 @@ class PesananPelangganController extends Controller
 
     public function show($id)
     {
+        // Cari detail hanya dalam lingkup pemiliknya; pesanan akun lain menghasilkan 404.
         $pesanan = Pesanan::with('detailPesanans.menu')
             ->where('id_user', Auth::id())
             ->findOrFail($id);

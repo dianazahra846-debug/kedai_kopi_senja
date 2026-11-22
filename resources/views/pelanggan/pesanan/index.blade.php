@@ -3,10 +3,12 @@
 @section('title', 'Pesanan Saya')
 
 @section('content')
+    {{-- Daftar ini sudah dibatasi controller ke pesanan milik pelanggan yang sedang login. --}}
     <div class="row">
         <div><h1>Pesanan Saya</h1><p class="muted">Pantau status pesanan Anda.</p></div>
         <a class="button" href="{{ route('pelanggan.menu') }}">Pesan Lagi</a>
     </div>
+    {{-- Setiap kartu menuju struk transaksi yang bersangkutan. --}}
     @forelse($pesanans as $pesanan)
         <article class="card">
             <div class="row">

@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 
 class PesananService
 {
+    // Menangani aturan transaksi pesanan agar alur Kasir dan Pelanggan memakai logika stok yang sama.
     public function buatPesanan(
         User $user,
         int $noMeja,
@@ -25,6 +26,7 @@ class PesananService
         array $items
     ): Pesanan {
         return DB::transaction(function () use ($user, $noMeja, $metodeBayar, $items) {
+            // Kunci akun pelanggan agar dua permintaan bersamaan tidak membuat pesanan aktif ganda.
             if ($user->role === 'Pelanggan') {
                 $user = User::whereKey($user->getKey())
                     ->lockForUpdate()
@@ -35,6 +37,7 @@ class PesananService
                 }
             }
 
+            // Samakan tipe data item sebelum memvalidasi menu, jumlah, dan ukuran.
             $items = collect($items)->map(fn (array $item) => [
                 'id_menu' => (int) ($item['id_menu'] ?? 0),
                 'jumlah' => (int) ($item['jumlah'] ?? 0),
@@ -45,6 +48,7 @@ class PesananService
                 throw new Exception('Pilih minimal satu menu dengan jumlah porsi yang valid.');
             }
 
+            // Kunci menu selama transaksi supaya status dan harga yang dipakai tetap konsisten.
             $menuIds = $items->pluck('id_menu')->unique()->sort()->values();
             $menus = Menu::whereIn('id_menu', $menuIds)
                 ->orderBy('id_menu')
@@ -61,6 +65,7 @@ class PesananService
             }
 
             $waktuPesanan = now();
+            // Harga dan diskon dihitung di server, bukan dipercaya dari nilai yang dikirim browser.
             $items = $this->applyHargaItem(
                 $items,
                 $menus,
@@ -74,6 +79,7 @@ class PesananService
                 ->get()
                 ->groupBy('id_menu');
 
+            // Gabungkan kebutuhan bahan dari semua item sebelum stok diperiksa.
             $kebutuhanBahan = [];
             foreach ($items as $item) {
                 $menuReseps = $reseps->get($item['id_menu'], collect());
@@ -99,6 +105,7 @@ class PesananService
                 ->get()
                 ->keyBy('id_bahan');
 
+            // Pastikan stok cukup untuk seluruh pesanan sebelum menyimpan perubahan apa pun.
             foreach ($kebutuhanBahan as $idBahan => $jumlahDibutuhkan) {
                 $bahan = $bahans->get($idBahan);
 
@@ -120,6 +127,7 @@ class PesananService
 
             $pembayaran = $this->hitungPembayaran($items);
 
+            // Simpan pesanan, rincian harga, dan snapshot bahan dalam satu transaksi database.
             $pesanan = Pesanan::create([
                 'id_user' => $user->id_user,
                 'no_meja' => $noMeja,
@@ -164,6 +172,7 @@ class PesananService
         }, 3);
     }
 
+    // Mengganti item pesanan aktif dan menghitung ulang kebutuhan bahan serta total bayar.
     public function updatePesanan(
         Pesanan $pesanan,
         int $noMeja,
@@ -171,6 +180,7 @@ class PesananService
         array $items
     ): Pesanan {
         return DB::transaction(function () use ($pesanan, $noMeja, $metodeBayar, $items) {
+            // Penguncian mencegah dua kasir mengedit pesanan yang sama pada saat bersamaan.
             $pesanan = Pesanan::where('id_pesanan', $pesanan->id_pesanan)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -181,6 +191,7 @@ class PesananService
 
             $detailLama = $pesanan->detailPesanans()->get();
             $menuLamaIds = $detailLama->pluck('id_menu')->map(static fn ($id): int => (int) $id)->all();
+            // Kembalikan stok dari rincian lama sebelum memeriksa komposisi pesanan yang baru.
             $stokLama = $this->getKebutuhanStok($pesanan, false);
             $this->kembalikanStok($stokLama);
 
@@ -222,6 +233,7 @@ class PesananService
                 ->get()
                 ->groupBy('id_menu');
 
+            // Bangun kebutuhan bahan baru dan periksa kecukupan stok sebelum mengganti detail lama.
             $kebutuhanBaru = [];
             foreach ($items as $item) {
                 $menuReseps = $reseps->get($item['id_menu'], collect());
@@ -272,6 +284,7 @@ class PesananService
                 ...$pembayaran,
             ]);
 
+            // Rincian lama diganti dengan rincian baru; snapshot baru menjaga riwayat stok tetap tersedia.
             $pesanan->detailPesanans()->delete();
 
             foreach ($items as $item) {
@@ -323,6 +336,7 @@ class PesananService
                 throw new Exception('Pesanan hanya dapat dibatalkan saat berstatus Baru.');
             }
 
+            // Stok bahan dikembalikan sebelum pesanan ditandai batal, tetap di transaksi yang sama.
             $this->kembalikanStok($this->getKebutuhanStok($pesananTerkunci, true));
 
             $pesananTerkunci->update(['status' => 'Dibatalkan']);
@@ -333,6 +347,7 @@ class PesananService
 
     public function isPromoHappyHour(DateTimeInterface $waktu): bool
     {
+        // Waktu promo selalu dibandingkan dalam zona Jakarta, walaupun input memakai zona lain.
         $waktu = DateTimeImmutable::createFromInterface($waktu)
             ->setTimezone(new DateTimeZone('Asia/Jakarta'));
         $jam = $waktu->format('H:i:s');
@@ -347,6 +362,7 @@ class PesananService
      */
     private function applyHargaItem(Collection $items, Collection $menus, bool $promoAktif): Collection
     {
+        // Tetapkan ukuran, tambahan harga Large, dan diskon minuman untuk setiap item.
         return $items->map(function (array $item) use ($menus, $promoAktif): array {
             $menu = $menus->get($item['id_menu']);
             $isMinuman = mb_strtolower(trim($menu->kategori)) === 'minuman';
@@ -380,6 +396,7 @@ class PesananService
      */
     private function hitungPembayaran(Collection $items): array
     {
+        // Diskon mengurangi dasar perhitungan service dan pajak sebelum total akhir dihitung.
         $subtotal = round((float) $items->sum('subtotal_item'), 2);
         $diskon = round((float) $items->sum('diskon_item'), 2);
         $subtotalSetelahDiskon = round($subtotal - $diskon, 2);
@@ -400,6 +417,7 @@ class PesananService
      */
     private function pengaliTakaran(array $item, Resep $resep): float
     {
+        // Ukuran Large hanya menambah bahan berbasis berat/volume pada minuman.
         if ($item['ukuran'] !== 'Large' || ! $item['is_minuman']) {
             return 1.0;
         }
@@ -411,6 +429,7 @@ class PesananService
 
     private function getKebutuhanStok(Pesanan $pesanan, bool $allowRecipeFallback): array
     {
+        // Utamakan snapshot transaksi; resep hanya dipakai untuk pesanan lama tanpa snapshot.
         $pesanan->load('detailPesanans.bahanTerpakai', 'detailPesanans.menu.reseps.bahan');
         $kebutuhan = [];
 
@@ -461,6 +480,7 @@ class PesananService
 
     private function kembalikanStok(array $kebutuhan): void
     {
+        // Kunci semua bahan, validasi keberadaannya, lalu kembalikan jumlah secara konsisten.
         $bahans = Bahan::whereIn('id_bahan', array_keys($kebutuhan))
             ->orderBy('id_bahan')
             ->lockForUpdate()

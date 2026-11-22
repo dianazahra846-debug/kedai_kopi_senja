@@ -13,6 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class StokMasukController extends Controller
 {
+    // Menyiapkan katalog bahan serta riwayat pembelian dan penyesuaian stok.
     public function index()
     {
         $bahans = Bahan::orderBy('nama_bahan')->get();
@@ -27,6 +28,7 @@ class StokMasukController extends Controller
 
     public function store(Request $request)
     {
+        // Simpan biaya pembelian dan naikkan stok bersama-sama agar keduanya tetap selaras.
         $request->validate([
             'tanggal' => 'required|date',
             'id_bahan' => 'required|exists:bahans,id_bahan',
@@ -47,7 +49,7 @@ class StokMasukController extends Controller
                 'catatan' => $request->catatan,
             ]);
 
-            // Tambahkan stok bahan
+            // Kunci bahan sebelum menaikkan stok agar transaksi bersamaan tidak saling menimpa.
             $bahan = Bahan::lockForUpdate()->findOrFail($request->id_bahan);
             $bahan->increment('stok', $request->jumlah);
         });
@@ -57,6 +59,7 @@ class StokMasukController extends Controller
 
     public function storePenyesuaian(Request $request)
     {
+        // Bahan rusak hanya mengurangi stok; opname dapat menambah atau menguranginya.
         $validated = $request->validate([
             'id_bahan' => 'required|exists:bahans,id_bahan',
             'jenis' => 'required|in:Rusak,Opname',
@@ -74,6 +77,7 @@ class StokMasukController extends Controller
         $arah = $validated['jenis'] === 'Rusak' ? 'Kurang' : $validated['arah'];
         $perubahan = (float) $validated['jumlah'] * ($arah === 'Tambah' ? 1 : -1);
 
+        // Catatan audit dan saldo baru disimpan atomik; stok tidak boleh menjadi negatif.
         DB::transaction(function () use ($validated, $perubahan): void {
             $bahan = Bahan::whereKey($validated['id_bahan'])->lockForUpdate()->firstOrFail();
             $stokBaru = round((float) $bahan->stok + $perubahan, 2);

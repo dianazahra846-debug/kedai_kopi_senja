@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 
 class ResepController extends Controller
 {
+    // Menampilkan resep untuk menu terpilih dan seluruh pilihan bahan yang tersedia.
     public function index(Request $request)
     {
         $menus = Menu::orderBy('nama_menu')->get();
@@ -22,13 +23,14 @@ class ResepController extends Controller
 
     public function store(Request $request)
     {
+        // Pastikan menu dan bahan ada, serta takaran lebih dari nol sebelum membuat baris resep.
         $request->validate([
             'id_menu' => 'required|exists:menus,id_menu',
             'id_bahan' => 'required|exists:bahans,id_bahan',
             'takaran' => 'required|numeric|min:0.01',
         ]);
 
-        // Satu bahan hanya boleh sekali per resep (Wireframe M06)
+        // Satu bahan hanya boleh sekali pada satu menu agar kebutuhan stok tidak terduplikasi.
         $cek = Resep::where('id_menu', $request->id_menu)
             ->where('id_bahan', $request->id_bahan)
             ->exists();
@@ -44,6 +46,7 @@ class ResepController extends Controller
 
     public function update(Request $request, $id)
     {
+        // Hanya mengubah takaran bahan pada resep yang sudah ada.
         $resep = Resep::findOrFail($id);
         $request->validate(['takaran' => 'required|numeric|min:0.01']);
         $resep->update(['takaran' => $request->takaran]);
@@ -53,7 +56,9 @@ class ResepController extends Controller
 
     public function destroy($id)
     {
+        // Menghapus hubungan bahan dengan resep, bukan menghapus data bahan itu sendiri.
         Resep::findOrFail($id)->delete();
+
         return back()->with('success', 'Bahan dihapus dari resep.');
     }
 }

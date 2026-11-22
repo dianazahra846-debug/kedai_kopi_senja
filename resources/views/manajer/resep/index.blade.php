@@ -3,6 +3,7 @@
 @section('title', 'Kelola Resep')
 
 @section('content')
+    {{-- Pilih menu terlebih dahulu, lalu kelola bahan dan takaran resepnya. --}}
     <div class="mb-7">
         <h2 class="text-2xl font-bold text-stone-800">Kelola Resep</h2>
         <p class="mt-1 text-stone-500">Setiap menu harus memiliki setidaknya satu bahan resep agar dapat dipesan.</p>
@@ -21,6 +22,7 @@
             </label>
         </form>
 
+        {{-- Form bahan hanya tersedia bila menu yang dipilih benar-benar ada. --}}
         @if($selectedMenu)
             <h3 class="mb-4 text-lg font-bold">Tambah bahan untuk {{ $selectedMenu->nama_menu }}</h3>
             <form action="{{ route('manajer.resep.store') }}" method="POST" class="grid gap-4 md:grid-cols-4">
@@ -47,6 +49,7 @@
         @endif
     </section>
 
+    {{-- Tabel ini menampilkan stok bahan dan form untuk mengubah atau melepas bahan dari resep. --}}
     @if($selectedMenu)
         <section class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
             <h3 class="border-b border-stone-200 p-5 text-lg font-bold">Resep {{ $selectedMenu->nama_menu }}</h3>

@@ -4,6 +4,7 @@ use Illuminate\Support\Str;
 
 return [
 
+    // Store default dipilih lewat CACHE_STORE; tabel database menjadi pilihan bawaan aplikasi.
     /*
     |--------------------------------------------------------------------------
     | Default Cache Store
@@ -32,6 +33,7 @@ return [
     |
     */
 
+    // Setiap store menghubungkan cache ke media penyimpanan yang berbeda.
     'stores' => [
 
         'array' => [
@@ -131,6 +133,7 @@ return [
     |
     */
 
+    // Menonaktifkan unserialize class dari cache mengurangi risiko objek berbahaya.
     'serializable_classes' => false,
 
 ];

@@ -2,6 +2,7 @@
 
 return [
 
+    // MAIL_MAILER menentukan transport email; log menjadi pilihan default untuk pengembangan.
     /*
     |--------------------------------------------------------------------------
     | Default Mailer
@@ -35,6 +36,7 @@ return [
     |
     */
 
+    // Kredensial SMTP dan layanan eksternal dibaca dari environment.
     'mailers' => [
 
         'smtp' => [

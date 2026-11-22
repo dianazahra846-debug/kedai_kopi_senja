@@ -11,6 +11,7 @@
 
 <body class="min-h-screen bg-stone-100 flex items-center justify-center px-4">
 
+    <!-- Form staf menerima username; controller membatasi login ke Kasir atau Manajer. -->
     <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
 
         <div class="text-center mb-8">
@@ -29,6 +30,7 @@
             </p>
         </div>
 
+        {{-- Pesan dari validasi atau autentikasi ditampilkan tanpa mengganti isian form. --}}
         @if ($errors->any())
             <div class="bg-red-100 text-red-700 p-3 rounded-lg mb-5 text-sm">
                 {{ $errors->first() }}

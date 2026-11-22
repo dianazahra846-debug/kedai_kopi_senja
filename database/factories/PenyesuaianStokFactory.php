@@ -20,6 +20,7 @@ class PenyesuaianStokFactory extends Factory
      */
     public function definition(): array
     {
+        // Membuat catatan penyesuaian acak beserta relasi bahan dan akun Manajer.
         return [
             'id_bahan' => Bahan::factory(),
             'id_user' => fn (): int => User::query()->where('role', 'Manajer')->value('id_user')

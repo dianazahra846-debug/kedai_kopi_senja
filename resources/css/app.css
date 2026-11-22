@@ -3,6 +3,7 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* Token warna dan font bersama dipakai oleh utilitas Tailwind pada tampilan internal. */
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
@@ -15,6 +16,7 @@
     --color-pumpkin-700: #a6502b;
 }
 
+/* Tema staf memetakan warna utilitas umum ke palet Kedai Kopi Senja. */
 .staff-theme {
     --staff-red: #74313d;
     --staff-red-deep: #51242d;
@@ -129,6 +131,7 @@
 }
 
 @media print {
+    /* Latar belakang halaman staf tidak perlu dicetak pada media printer. */
     .staff-theme {
         background: #fff;
     }

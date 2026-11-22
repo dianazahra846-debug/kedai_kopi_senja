@@ -5,6 +5,7 @@
 
 @section('content')
 
+{{-- Daftar transaksi dapat difilter; aksi yang tampil mengikuti status setiap pesanan. --}}
 <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
     <div>
         <h2 class="text-2xl font-bold text-stone-800">
@@ -21,7 +22,7 @@
     </a>
 </div>
 
-{{-- Filter Pesanan --}}
+{{-- Parameter pencarian, status, dan tanggal dikirim sebagai query string ke controller. --}}
 <div class="bg-white rounded-xl shadow-sm border border-stone-200 p-5 mb-6">
 
     <form action="{{ route('kasir.pesanan.index') }}"
@@ -83,7 +84,7 @@
     </form>
 </div>
 
-{{-- Tabel Pesanan --}}
+{{-- Tabel mempertahankan akses detail, sedangkan edit/status/batal hanya muncul untuk status yang diizinkan. --}}
 <div class="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
 
     <div class="p-5 border-b border-stone-200">

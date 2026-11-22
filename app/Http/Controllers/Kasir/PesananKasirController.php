@@ -18,6 +18,7 @@ class PesananKasirController extends Controller
      */
     public function create(PesananService $pesananService)
     {
+        // Tampilkan menu yang masih dapat diracik serta status promo saat halaman dimuat.
         $menus = Menu::with('reseps.bahan')
             ->orderBy('nama_menu')
             ->get()
@@ -35,6 +36,7 @@ class PesananKasirController extends Controller
         Request $request,
         PesananService $pesananService
     ) {
+        // Validasi form; perhitungan harga dan stok tetap dilakukan service server.
         $validated = $request->validate([
             'no_meja' => 'required|integer|min:1|max:10',
             'metode_bayar' => 'required|in:Tunai,QRIS',
@@ -71,6 +73,7 @@ class PesananKasirController extends Controller
      */
     public function index(Request $request)
     {
+        // Filter daftar berdasarkan status, tanggal, atau nomor pesanan/meja bila diisi.
         $query = Pesanan::with('user')
             ->orderByDesc('id_pesanan');
 
@@ -109,6 +112,7 @@ class PesananKasirController extends Controller
      */
     public function show($id)
     {
+        // Muat pemilik dan menu sekaligus untuk menampilkan rincian/struk tanpa query berulang.
         $pesanan = Pesanan::with([
             'user',
             'detailPesanans.menu',
@@ -119,6 +123,7 @@ class PesananKasirController extends Controller
 
     public function edit($id)
     {
+        // Pesanan selesai atau dibatalkan tidak boleh diubah lagi.
         $pesanan = Pesanan::with('detailPesanans.menu')
             ->findOrFail($id);
 
@@ -140,6 +145,7 @@ class PesananKasirController extends Controller
 
     public function update(Request $request, $id, PesananService $pesananService)
     {
+        // Gunakan validasi yang sama dengan form pesanan baru sebelum meminta service memperbarui.
         $validated = $request->validate([
             'no_meja' => 'required|integer|min:1|max:10',
             'metode_bayar' => 'required|in:Tunai,QRIS',
@@ -175,6 +181,7 @@ class PesananKasirController extends Controller
      */
     public function ubahStatus($id)
     {
+        // Kunci baris pesanan dan izinkan hanya perpindahan Baru -> Diproses -> Selesai.
         $pesanan = DB::transaction(function () use ($id) {
             $pesanan = Pesanan::where(
                 'id_pesanan',
@@ -214,6 +221,7 @@ class PesananKasirController extends Controller
         $id,
         PesananService $pesananService
     ) {
+        // Service memvalidasi status dan mengembalikan stok dalam transaksi yang aman.
         $pesanan = Pesanan::findOrFail($id);
 
         try {
@@ -236,6 +244,7 @@ class PesananKasirController extends Controller
      */
     public function daftarMenu(Request $request)
     {
+        // Halaman katalog Kasir dapat dicari, tetapi tidak mengubah data menu.
         $query = Menu::with('reseps.bahan');
 
         if ($request->filled('cari')) {

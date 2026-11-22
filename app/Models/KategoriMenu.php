@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class KategoriMenu extends Model
 {
+    // Kategori mengelompokkan menu; kode kategori berupa teks dan bukan angka otomatis.
     protected $table = 'kategori_menus';
 
     protected $primaryKey = 'kode_kategori';
@@ -20,6 +21,7 @@ class KategoriMenu extends Model
         'nama_kategori',
     ];
 
+    // Mengambil semua menu yang memakai kode kategori ini.
     public function menus(): HasMany
     {
         return $this->hasMany(Menu::class, 'kode_kategori', 'kode_kategori');

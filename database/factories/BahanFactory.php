@@ -17,6 +17,7 @@ class BahanFactory extends Factory
      */
     public function definition(): array
     {
+        // Membuat bahan contoh dengan stok dan harga awal untuk pengujian/factory.
         return [
             'nama_bahan' => fake()->unique()->words(2, true),
             'satuan_dasar' => fake()->randomElement(['g', 'ml', 'pcs']),

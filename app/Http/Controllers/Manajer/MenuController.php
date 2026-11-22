@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 
 class MenuController extends Controller
 {
+    // Menampilkan katalog menu beserta jumlah resep dan informasi bahan resep.
     public function index(Request $request)
     {
         $query = Menu::with(['reseps.bahan'])->withCount('reseps');
@@ -21,6 +22,7 @@ class MenuController extends Controller
 
     public function store(Request $request)
     {
+        // Menu baru diarahkan ke pengaturan resep agar bahan pembuatannya bisa ditentukan.
         $request->validate([
             'nama_menu' => 'required|string|max:100',
             'kategori' => 'required|string|max:50',
@@ -37,6 +39,7 @@ class MenuController extends Controller
 
     public function update(Request $request, $id)
     {
+        // Harga menu baru berlaku untuk transaksi berikutnya; detail lama menyimpan harga saat transaksi.
         $menu = Menu::findOrFail($id);
 
         $request->validate([
@@ -46,7 +49,6 @@ class MenuController extends Controller
             'is_aktif' => 'required|boolean',
         ]);
 
-        // Perubahan harga hanya berlaku untuk pesanan berikutnya (karena detail_pesanans menyimpan harga_satuan)
         $menu->update($request->only('nama_menu', 'kategori', 'harga_jual', 'is_aktif'));
 
         return back()->with('success', 'Menu berhasil diperbarui.');
@@ -54,6 +56,7 @@ class MenuController extends Controller
 
     public function toggleStatus($id)
     {
+        // Membalik status aktif tanpa menghapus menu atau riwayat transaksinya.
         $menu = Menu::findOrFail($id);
         $menu->update(['is_aktif' => ! $menu->is_aktif]);
 

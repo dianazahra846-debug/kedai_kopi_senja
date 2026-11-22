@@ -3,6 +3,7 @@
 @section('title', 'Import CSV')
 
 @section('content')
+    {{-- Form multipart mengirim file dan jenis katalog ke controller, lalu service memvalidasi setiap baris. --}}
     <div class="mb-7">
         <h2 class="text-2xl font-bold text-stone-800">Import CSV Menu & Bahan</h2>
         <p class="mt-1 text-stone-500">Tambahkan atau perbarui katalog dari file CSV. Data hanya disimpan jika seluruh baris valid.</p>
@@ -35,6 +36,7 @@
         </form>
     </section>
 
+    {{-- Contoh header menunjukkan kolom wajib untuk impor menu dan bahan. --}}
     <div class="grid gap-6 lg:grid-cols-2">
         <section class="rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
             <h3 class="mb-2 text-lg font-bold text-stone-800">Format CSV Menu</h3>

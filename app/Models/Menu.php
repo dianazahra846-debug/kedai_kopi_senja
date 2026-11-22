@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Menu extends Model
 {
+    // Model katalog menu; resepnya menentukan bahan dan stok yang dibutuhkan.
     protected $table = 'menus';
 
     protected $primaryKey = 'id_menu';
@@ -23,22 +24,25 @@ class Menu extends Model
         'is_aktif' => 'boolean',
     ];
 
+    // Mengambil daftar bahan dan takaran untuk meracik menu ini.
     public function reseps()
     {
         return $this->hasMany(Resep::class, 'id_menu', 'id_menu');
     }
 
+    // Mengambil kategori katalog yang cocok dengan kode kategori menu.
     public function kategoriMenu()
     {
         return $this->belongsTo(KategoriMenu::class, 'kode_kategori', 'kode_kategori');
     }
 
+    // Mengambil seluruh item pesanan yang pernah memakai menu ini.
     public function detailPesanans()
     {
         return $this->hasMany(DetailPesanan::class, 'id_menu', 'id_menu');
     }
 
-    // Method sesuai Class Diagram: cek apakah menu bisa dipesan (aktif, punya resep, stok cukup 1 porsi)
+    // Memastikan menu aktif, memiliki resep, dan stok bahan cukup untuk satu porsi.
     public function cekKetersediaan(): array
     {
         if (! $this->is_aktif) {
@@ -66,7 +70,7 @@ class Menu extends Model
         return ['tersedia' => true, 'status_label' => 'Tersedia'];
     }
 
-    // Method sesuai Class Diagram: hitung HPP dari resep
+    // Menjumlahkan biaya bahan sesuai takaran resep untuk memperoleh harga pokok produksi.
     public function hitungHPP(): float
     {
         $hpp = 0;
@@ -77,7 +81,7 @@ class Menu extends Model
         return $hpp;
     }
 
-    // Method sesuai Class Diagram: hitung Margin = Harga Jual - HPP
+    // Menghitung selisih harga jual dengan HPP sebagai perkiraan margin menu.
     public function hitungMargin(): float
     {
         return $this->harga_jual - $this->hitungHPP();

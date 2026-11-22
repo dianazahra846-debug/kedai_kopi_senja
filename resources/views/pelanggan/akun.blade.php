@@ -3,6 +3,7 @@
 @section('title', 'Akun')
 
 @section('content')
+    {{-- Informasi ini berasal dari akun yang sedang terautentikasi, bukan parameter URL. --}}
     <h1>Akun Saya</h1>
     <section class="card">
         <p><strong>Nama</strong><br>{{ auth()->user()->nama }}</p>

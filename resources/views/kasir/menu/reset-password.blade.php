@@ -5,6 +5,7 @@
 
 @section('content')
 
+{{-- Alur reset mencari pelanggan, meminta konfirmasi Kasir, lalu menampilkan sandi sementara sekali proses. --}}
 <div class="mb-8">
     <h2 class="text-2xl font-bold text-stone-800">
         Reset Password Pelanggan
@@ -16,7 +17,7 @@
 
 <div class="max-w-2xl space-y-6">
 
-    {{-- Form pencarian --}}
+    {{-- Pencarian menggunakan nomor HP; pemeriksaan peran Pelanggan dilakukan di controller. --}}
     <div class="bg-white border border-stone-200 rounded-xl p-6 shadow-sm">
 
         <h3 class="font-bold text-lg text-stone-800 mb-4">
@@ -50,7 +51,7 @@
 
     </div>
 
-    {{-- Hasil pencarian --}}
+    {{-- Hasil hanya dirender setelah controller menemukan akun pelanggan yang cocok. --}}
     @if($pelanggan)
 
         <div class="bg-white border border-stone-200 rounded-xl p-6 shadow-sm">
@@ -101,7 +102,7 @@
 
     @endif
 
-    {{-- Password sementara --}}
+    {{-- Sandi sementara berasal dari flash session dan wajib diganti setelah login berikutnya. --}}
     @if(session('password_sementara'))
 
         <div class="bg-green-50 border border-green-200 rounded-xl p-6">

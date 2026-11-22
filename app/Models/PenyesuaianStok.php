@@ -12,6 +12,7 @@ class PenyesuaianStok extends Model
     /** @use HasFactory<PenyesuaianStokFactory> */
     use HasFactory;
 
+    // Model ini menyimpan audit perubahan stok yang bukan transaksi pembelian.
     protected $table = 'penyesuaian_stoks';
 
     protected $primaryKey = 'id_penyesuaian';
@@ -28,11 +29,13 @@ class PenyesuaianStok extends Model
         'perubahan' => 'decimal:2',
     ];
 
+    // Menghubungkan perubahan stok ke bahan yang jumlahnya disesuaikan.
     public function bahan(): BelongsTo
     {
         return $this->belongsTo(Bahan::class, 'id_bahan', 'id_bahan');
     }
 
+    // Menghubungkan catatan ke pengguna yang mencatat penyesuaian.
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_user', 'id_user');

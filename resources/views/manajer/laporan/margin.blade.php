@@ -3,6 +3,7 @@
 @section('title', 'Laporan Margin')
 
 @section('content')
+    {{-- HPP dan margin dihitung dari resep serta harga bahan terakhir yang disimpan. --}}
     <div class="mb-7">
         <h2 class="text-2xl font-bold text-stone-800">Margin per Menu</h2>
         <p class="mt-1 text-stone-500">HPP memakai harga bahan terakhir yang tersimpan; harga menu mengikuti harga jual saat ini.</p>
@@ -15,6 +16,7 @@
             <table class="w-full text-left text-sm">
                 <thead class="bg-stone-50 text-stone-600"><tr><th class="p-4">Menu</th><th class="p-4">Harga jual</th><th class="p-4">HPP</th><th class="p-4">Margin kotor</th></tr></thead>
                 <tbody class="divide-y divide-stone-100">
+                    {{-- Perhitungan tiap baris memakai helper model Menu, bukan nilai yang dikirim browser. --}}
                     @forelse($menus as $menu)
                         <tr>
                             <td class="p-4 font-semibold">{{ $menu->nama_menu }}</td>

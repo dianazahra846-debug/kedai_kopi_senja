@@ -17,6 +17,7 @@
 </head>
 <body>
     <main>
+        <!-- Pendaftaran membuat akun pelanggan; format nomor HP dan konfirmasi diperiksa server. -->
         <img src="{{ asset('images/kedai-kopi-senja.png') }}" alt="Logo Kedai Kopi Senja"
              style="display:block;width:96px;height:96px;object-fit:cover;border-radius:14px;margin:0 auto 16px">
         <h1>Kedai Kopi Senja</h1>

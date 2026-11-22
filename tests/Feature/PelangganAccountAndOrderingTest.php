@@ -15,6 +15,7 @@ class PelangganAccountAndOrderingTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Nomor HP harus unik dan 10-15 digit; akun yang valid dapat masuk setelah pendaftaran.
     public function test_customer_registration_requires_a_unique_10_to_15_digit_phone_number(): void
     {
         $registration = [
@@ -67,6 +68,7 @@ class PelangganAccountAndOrderingTest extends TestCase
             ->assertSessionHasErrors('no_hp');
     }
 
+    // Reset oleh Kasir menghasilkan sandi sementara dan membatasi akses sampai sandi diganti.
     public function test_reset_password_requires_a_password_change_before_accessing_customer_pages(): void
     {
         $kasir = $this->makeUser('Kasir', 'kasir01');
@@ -101,6 +103,7 @@ class PelangganAccountAndOrderingTest extends TestCase
         $this->assertFalse($pelanggan->fresh()->wajib_ganti_password);
     }
 
+    // Pelanggan hanya boleh memiliki satu pesanan Baru dan hanya melihat struk miliknya.
     public function test_customer_can_only_have_one_new_order_and_cannot_open_another_customers_receipt(): void
     {
         $pelanggan = $this->makeUser('Pelanggan', '08123456789');
@@ -187,6 +190,7 @@ class PelangganAccountAndOrderingTest extends TestCase
 
     private function makeUser(string $role, string $identity): User
     {
+        // Membuat akun test dengan identitas sesuai cara login tiap peran.
         return User::create([
             'nama' => $role === 'Kasir' ? 'Kasir Senja' : 'Pelanggan Senja',
             'username' => $role === 'Kasir' ? $identity : null,

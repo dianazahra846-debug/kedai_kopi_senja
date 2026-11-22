@@ -3,11 +3,13 @@
 @section('title', 'Kelola Menu')
 
 @section('content')
+    {{-- Kelola katalog menu, status aktif, dan navigasi ke resep dari satu halaman. --}}
     <div class="mb-7">
         <h2 class="text-2xl font-bold text-stone-800">Kelola Menu</h2>
         <p class="mt-1 text-stone-500">Atur harga jual, kategori, dan status ketersediaan menu.</p>
     </div>
 
+    {{-- Menu baru diarahkan ke pengaturan resep setelah data dasar berhasil disimpan. --}}
     <section class="mb-6 rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
         <h3 class="mb-4 text-lg font-bold">Tambah Menu</h3>
         <form action="{{ route('manajer.menu.store') }}" method="POST" class="grid gap-4 md:grid-cols-5">
@@ -34,6 +36,7 @@
                 <button class="rounded-lg bg-amber-900 px-4 py-2 font-semibold text-white">Cari</button>
             </form>
         </div>
+        {{-- Kartu menampilkan status kesiapan stok dan menyediakan form ubah/nonaktifkan menu. --}}
         <div class="grid gap-5 p-5 sm:grid-cols-2 xl:grid-cols-3">
             @forelse($menus as $menu)
                 @php($ketersediaan = $menu->cekKetersediaan())

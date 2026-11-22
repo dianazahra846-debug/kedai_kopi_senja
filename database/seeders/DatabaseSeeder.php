@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Siapkan akun contoh secara idempoten agar pemanggilan ulang tidak menggandakan akun.
         User::firstOrCreate(
             ['username' => 'manajer'],
             [
@@ -37,6 +38,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // Isi katalog kategori, bahan, menu, dan resep dari berkas data perusahaan.
         $this->call(CompanyCsvSeeder::class);
     }
 }

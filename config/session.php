@@ -4,6 +4,7 @@ use Illuminate\Support\Str;
 
 return [
 
+    // Sesi login disimpan di database secara default dengan masa aktif yang dapat diatur melalui environment.
     /*
     |--------------------------------------------------------------------------
     | Default Session Driver
@@ -169,6 +170,7 @@ return [
     |
     */
 
+    // Pengaturan cookie mengontrol domain, HTTPS, akses JavaScript, dan batas penggunaan lintas situs.
     'secure' => env('SESSION_SECURE_COOKIE'),
 
     /*

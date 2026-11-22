@@ -1,4 +1,5 @@
 pluginManagement {
+    // Sumber untuk mengunduh plugin Gradle Android dan plugin terkait.
     repositories {
         google()
         mavenCentral()
@@ -7,6 +8,7 @@ pluginManagement {
 }
 
 dependencyResolutionManagement {
+    // Semua dependency modul diambil dari repositori yang ditetapkan di sini.
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
