@@ -29,6 +29,8 @@
             @csrf
             <label>Nama<input name="nama" value="{{ old('nama') }}" maxlength="100" required autocomplete="name"></label>
             <label>Nomor HP<input name="no_hp" value="{{ old('no_hp') }}" inputmode="numeric" maxlength="15" pattern="[0-9]{10,15}" required autocomplete="tel"></label>
+            <label>Email (opsional)<input type="email" name="email" value="{{ old('email') }}" maxlength="254" autocomplete="email"></label>
+            <p>Email perlu diverifikasi sebelum bisa dipakai untuk reset password.</p>
             <label>Password<input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
             <label>Konfirmasi password<input type="password" name="password_confirmation" minlength="8" required autocomplete="new-password"></label>
             <button type="submit">Daftar</button>

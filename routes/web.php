@@ -38,7 +38,26 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/pelanggan/register', [AuthController::class, 'registerPelanggan'])
         ->name('pelanggan.register.post');
+
+    // Reset kata sandi hanya dapat diminta dengan email pelanggan yang sudah diverifikasi.
+    Route::get('/pelanggan/lupa-password', [AuthController::class, 'showPasswordRequest'])
+        ->name('password.request');
+
+    Route::post('/pelanggan/lupa-password', [AuthController::class, 'sendPasswordResetLink'])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
+
+    Route::get('/pelanggan/reset-password/{token}', [AuthController::class, 'showResetPasswordForm'])
+        ->name('password.reset');
+
+    Route::post('/pelanggan/reset-password', [AuthController::class, 'resetPassword'])
+        ->name('password.update');
 });
+
+// Tautan bertanda tangan memverifikasi kepemilikan email tanpa memaksa sesi WebView yang sama.
+Route::get('/pelanggan/email/verifikasi/{id}/{hash}', [AuthController::class, 'verifyCustomerEmail'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('verification.verify');
 
 // Keluar menghapus sesi dan token CSRF akun aktif.
 Route::post('/logout', [AuthController::class, 'logout'])
@@ -93,6 +112,7 @@ Route::middleware(['auth', 'role:Manajer'])
 
         // Laporan
         Route::get('/laporan/penjualan', [LaporanController::class, 'penjualan'])->name('laporan.penjualan');
+        Route::get('/laporan/jam-ramai', [LaporanController::class, 'jamRamai'])->name('laporan.jam-ramai');
         Route::get('/laporan/bahan-menipis', [LaporanController::class, 'bahanMenipis'])->name('laporan.bahan-menipis');
         Route::get('/laporan/margin', [LaporanController::class, 'margin'])->name('laporan.margin');
     });
@@ -117,6 +137,8 @@ Route::middleware(['auth', 'role:Kasir'])
 
         // Reset Password Pelanggan
         Route::get('/reset-password', [ResetPasswordController::class, 'index'])->name('reset-password');
+        Route::put('/reset-password/{id}/email', [ResetPasswordController::class, 'updateEmail'])
+            ->name('reset-password.email');
         Route::post('/reset-password/{id}', [ResetPasswordController::class, 'reset'])->name('reset-password.proses');
     });
 
@@ -131,6 +153,7 @@ Route::middleware(['auth', 'role:Pelanggan', 'wajib.ganti.password'])
         Route::post('/ganti-password', [AuthController::class, 'updatePassword'])->name('ganti-password.update');
 
         Route::view('/akun', 'pelanggan.akun')->name('akun');
+        Route::put('/akun/email', [AuthController::class, 'updateCustomerEmail'])->name('akun.email');
 
         Route::get('/menu', [PesananPelangganController::class, 'menu'])->name('menu');
         Route::post('/pesanan', [PesananPelangganController::class, 'store'])->name('pesanan.store');

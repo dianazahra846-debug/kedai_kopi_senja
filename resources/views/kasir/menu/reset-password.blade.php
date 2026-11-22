@@ -82,8 +82,42 @@
                         {{ $pelanggan->role }}
                     </span>
                 </div>
+                <div class="flex justify-between gap-4">
+                    <span class="text-stone-500">Email</span>
+                    <span class="font-semibold text-stone-800">
+                        {{ $pelanggan->email ?: 'Belum ditambahkan' }}
+                    </span>
+                </div>
+                @if($pelanggan->email)
+                    <div class="flex justify-between gap-4">
+                        <span class="text-stone-500">Status email</span>
+                        <span class="font-semibold text-stone-800">
+                            {{ $pelanggan->hasVerifiedEmail() ? 'Terverifikasi' : 'Belum diverifikasi' }}
+                        </span>
+                    </div>
+                @endif
 
             </div>
+
+            {{-- Staf boleh memperbarui email; pelanggan harus mengonfirmasi tautan sebelum reset mandiri. --}}
+            <form action="{{ route('kasir.reset-password.email', $pelanggan->id_user) }}"
+                  method="POST"
+                  class="mb-6 space-y-3">
+                @csrf
+                @method('PUT')
+                <label class="block text-sm font-medium text-stone-700">
+                    Email pelanggan (opsional)
+                    <input type="email"
+                           name="email"
+                           value="{{ old('email', $pelanggan->email) }}"
+                           maxlength="254"
+                           class="mt-1 w-full border border-stone-300 rounded-lg px-4 py-3">
+                </label>
+                <button type="submit"
+                        class="w-full bg-amber-900 hover:bg-amber-800 text-white py-3 rounded-lg font-semibold">
+                    Simpan Email Pelanggan
+                </button>
+            </form>
 
             <form action="{{ route('kasir.reset-password.proses', $pelanggan->id_user) }}"
                   method="POST"

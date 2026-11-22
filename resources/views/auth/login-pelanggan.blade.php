@@ -19,6 +19,12 @@
             <p class="text-sm text-slate-500 mt-1">Silakan masukkan nomor HP dan password kamu</p>
         </div>
 
+        @if (session('status') || session('success'))
+            <div class="mb-4 p-3 bg-green-50 border border-green-200 text-green-700 text-sm rounded-lg">
+                {{ session('status') ?? session('success') }}
+            </div>
+        @endif
+
         <!-- Laravel mengirim error validasi/autentikasi kembali ke halaman ini. -->
         @if ($errors->any())
             <div class="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg">
@@ -60,7 +66,9 @@
         </form>
 
         <p class="mt-4 text-center text-sm text-slate-600">
-            Lupa password? Silakan minta kasir mereset password akun Anda.
+            Lupa password?
+            <a href="{{ route('password.request') }}" class="font-semibold text-blue-700">Reset lewat email</a>
+            atau minta Kasir membantu jika akun belum memiliki email.
         </p>
 
         <p class="mt-5 text-center text-sm text-slate-600">

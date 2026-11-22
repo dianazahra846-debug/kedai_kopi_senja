@@ -2,6 +2,7 @@ package id.kedaikopisenja.app;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -142,9 +143,13 @@ public class MainActivity extends Activity {
     }
 
     private boolean isTrustedPage(Uri uri) {
-        // Hanya HTTPS pada host dan path dasar yang dikonfigurasi boleh dibuka di dalam WebView.
+        // HTTP hanya diizinkan untuk localhost saat debug; aplikasi rilis tetap mewajibkan HTTPS.
+        boolean isLocalDebugHttp = "http".equalsIgnoreCase(uri.getScheme())
+                && "127.0.0.1".equalsIgnoreCase(uri.getHost())
+                && uri.getPort() == 8000
+                && (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         String path = uri.getPath();
-        return "https".equalsIgnoreCase(uri.getScheme())
+        return ("https".equalsIgnoreCase(uri.getScheme()) || isLocalDebugHttp)
                 && appHost != null
                 && appHost.equalsIgnoreCase(uri.getHost())
                 && (appPath.isEmpty()

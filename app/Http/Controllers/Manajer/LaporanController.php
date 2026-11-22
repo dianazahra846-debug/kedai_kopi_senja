@@ -39,6 +39,44 @@ class LaporanController extends Controller
         return view('manajer.laporan.penjualan', compact('laporans', 'dari', 'sampai'));
     }
 
+    public function jamRamai(Request $request)
+    {
+        $dari = $request->input('dari') ?: now()->toDateString();
+        $sampai = $request->input('sampai') ?: $dari;
+        $request->merge(['dari' => $dari, 'sampai' => $sampai]);
+        $validated = $request->validate([
+            'dari' => 'required|date_format:Y-m-d',
+            'sampai' => 'required|date_format:Y-m-d|after_or_equal:dari',
+        ]);
+
+        // Sesuaikan ekstraksi jam dengan database utama dan SQLite pada test.
+        $jamExpression = DB::connection()->getDriverName() === 'sqlite'
+            ? "CAST(strftime('%H', created_at) AS INTEGER)"
+            : 'HOUR(created_at)';
+
+        // Pesanan batal dikecualikan agar laporan konsisten dengan laporan penjualan.
+        $jumlahPerJam = DB::table('pesanans')
+            ->selectRaw("{$jamExpression} as jam, COUNT(*) as jumlah_pesanan")
+            ->where('status', '!=', 'Dibatalkan')
+            ->whereBetween(DB::raw('DATE(created_at)'), [$validated['dari'], $validated['sampai']])
+            ->groupBy('jam')
+            ->orderBy('jam')
+            ->get()
+            ->keyBy('jam');
+
+        // Lengkapi jam tanpa pesanan dengan angka nol agar tabel selalu memuat 24 jam.
+        $laporans = collect(range(0, 23))->map(function (int $jam) use ($jumlahPerJam): object {
+            return (object) [
+                'jam' => $jam,
+                'jumlah_pesanan' => (int) ($jumlahPerJam->get($jam)->jumlah_pesanan ?? 0),
+            ];
+        });
+        $dari = $validated['dari'];
+        $sampai = $validated['sampai'];
+
+        return view('manajer.laporan.jam-ramai', compact('laporans', 'dari', 'sampai'));
+    }
+
     // Menampilkan bahan yang stoknya kurang dari batas minimum yang tercatat.
     public function bahanMenipis()
     {

@@ -93,6 +93,11 @@
                             Laporan Penjualan
                         </a>
 
+                        <a href="{{ route('manajer.laporan.jam-ramai') }}"
+                           class="block p-3 rounded-lg hover:bg-amber-50">
+                            Laporan Jam Ramai
+                        </a>
+
                         <a href="{{ route('manajer.laporan.bahan-menipis') }}"
                            class="block p-3 rounded-lg hover:bg-amber-50">
                             Laporan Bahan Menipis
