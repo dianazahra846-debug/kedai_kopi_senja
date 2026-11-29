@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 
 class PesananService
 {
-    // Menangani aturan transaksi pesanan agar alur Kasir dan Pelanggan memakai logika stok yang sama.
+    // Bagian ini ngatur aturan pesanan supaya alur Kasir dan Pelanggan pakai cara hitung stok yang sama.
     public function buatPesanan(
         User $user,
         int $noMeja,
@@ -48,7 +48,7 @@ class PesananService
                 throw new Exception('Pilih minimal satu menu dengan jumlah porsi yang valid.');
             }
 
-            // Kunci menu selama transaksi supaya status dan harga yang dipakai tetap konsisten.
+            // Kunci menu selama proses berjalan supaya status dan harganya tetap konsisten.
             $menuIds = $items->pluck('id_menu')->unique()->sort()->values();
             $menus = Menu::whereIn('id_menu', $menuIds)
                 ->orderBy('id_menu')
@@ -105,7 +105,7 @@ class PesananService
                 ->get()
                 ->keyBy('id_bahan');
 
-            // Pastikan stok cukup untuk seluruh pesanan sebelum menyimpan perubahan apa pun.
+            // Cek stoknya dulu, pastikan cukup buat semua pesanan sebelum data disimpan.
             foreach ($kebutuhanBahan as $idBahan => $jumlahDibutuhkan) {
                 $bahan = $bahans->get($idBahan);
 
@@ -180,7 +180,7 @@ class PesananService
         array $items
     ): Pesanan {
         return DB::transaction(function () use ($pesanan, $noMeja, $metodeBayar, $items) {
-            // Penguncian mencegah dua kasir mengedit pesanan yang sama pada saat bersamaan.
+            // Baris pesanan dikunci supaya dua kasir nggak bisa ubah pesanan yang sama barengan.
             $pesanan = Pesanan::where('id_pesanan', $pesanan->id_pesanan)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -284,7 +284,7 @@ class PesananService
                 ...$pembayaran,
             ]);
 
-            // Rincian lama diganti dengan rincian baru; snapshot baru menjaga riwayat stok tetap tersedia.
+            // Rincian lama diganti sama yang baru; data stok lama tetap tersimpan sebagai riwayat.
             $pesanan->detailPesanans()->delete();
 
             foreach ($items as $item) {

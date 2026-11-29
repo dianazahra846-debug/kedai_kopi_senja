@@ -1,14 +1,14 @@
-// Pasang interaksi umum setelah elemen halaman tersedia di DOM.
+// Pasang interaksi umum setelah elemen halaman sudah siap dipakai.
 document.addEventListener('DOMContentLoaded', () => {
     const liveSearch = document.querySelector('[data-live-search]');
 
-    // Kembalikan fokus ke kolom pencarian setelah formulir GET memuat ulang halaman.
+    // Setelah pencarian selesai, kembalikan kursor ke kolom pencarian.
     if (window.location.hash === '#live-search' && liveSearch) {
         liveSearch.focus();
         liveSearch.setSelectionRange(liveSearch.value.length, liveSearch.value.length);
     }
 
-    // Form GET dengan kolom live-search dikirim otomatis setelah jeda ketikan.
+    // Form pencarian dikirim otomatis setelah pengguna selesai mengetik sebentar.
     document.querySelectorAll('form').forEach((form) => {
         if (form.method.toUpperCase() !== 'GET') {
             return;
@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 400);
         });
 
-        // Perubahan filter lain langsung menjalankan ulang pencarian.
+        // Kalau filter lain diubah, pencarian langsung dijalankan ulang.
         form.querySelectorAll('select, input[type="date"]').forEach((filter) => {
             filter.addEventListener('change', () => {
                 window.clearTimeout(searchTimer);
@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Form dengan data-confirm meminta persetujuan sebelum aksi dikirim ke server.
+    // Sebelum aksi dikirim ke server, form yang punya data-confirm minta konfirmasi dulu.
     document.querySelectorAll('form[data-confirm]').forEach((form) => {
         form.addEventListener('submit', (event) => {
             if (!window.confirm(form.dataset.confirm)) {
@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Tombol aksesibilitas ini berganti antara menampilkan dan menyamarkan kata sandi.
+    // Tombol mata ini bisa ganti tampilan password dari tersembunyi jadi terlihat.
     document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
         const password = document.getElementById(toggle.getAttribute('aria-controls'));
 

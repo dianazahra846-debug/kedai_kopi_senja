@@ -146,7 +146,7 @@ Alamat server bawaan berada di `mobile/app/src/main/res/values/strings.xml` pada
 Aturan penting:
 
 - APK membutuhkan alamat yang dapat dijangkau dari HP, bukan `localhost` atau `127.0.0.1` milik perangkat telepon.
-- Untuk server lokal, HP dan komputer harus berada pada jaringan yang sama. Gunakan alamat IP komputer, misalnya `http://192.168.1.10:8000`, tetapi cek: WebView hanya menerima halaman target HTTPS sebagai `trusted page`.
+- Untuk server lokal, HP dan komputer harus berada pada jaringan yang sama. Gunakan alamat IPv4 komputer, misalnya `http://192.168.1.10:8000`, jalankan Laravel pada host `0.0.0.0`, dan izinkan portnya di Windows Firewall. Build debug mengizinkan HTTP hanya ke host yang dikonfigurasi pada port 8000; build rilis tetap mewajibkan HTTPS.
 - Untuk pengujian di jaringan atau produksi, sebaiknya deploy Laravel ke domain dengan sertifikat HTTPS, misalnya `https://kedai.example/kafe`.
 - Karena aplikasi yang sudah terpasang menyimpan alamat `base_url` saat build, mengubah `.env` Laravel tidak mengubah alamat APK. Rebuild APK setelah mengubah nilai tersebut.
 - Build dari folder `mobile/`:
@@ -274,7 +274,6 @@ Tabel berikut mengisi 14 butir penerimaan yang umum untuk skripsi/proyek Lampira
 ## Belum Selesai / Keterbatasan
 
 - **Pelaporan fiskal:** pajak dan service adalah perhitungan aplikasi tanpa integrasi e-faktur, pembayaran fiskal, atau sinkronisasi akuntansi.
-- **Pembayaran:** QRIS/Tunai hanya dicatat sebagai metode; belum ada pembayaran digital atau callback gateway.
 - **APK:** APK saat ini adalah WebView, bukan aplikasi Android native yang memanggil API; alamat HTTPS dan jaringan internet lokal sangat bergantung pada konfigurasi server/domain.
 - **APK lokal di HP:** `localhost`, `127.0.0.1`, atau alamat loopback komputer tidak merujuk ke server Laravel dari telepon.
 - **Lampiran A:** dokumen Lampiran A fisik tidak tersedia di repositori, sehingga tabel 14 butir di atas adalah pemetaan berdasarkan fitur dan peran proyek, bukan kutipan penomoran dokumen resmi.

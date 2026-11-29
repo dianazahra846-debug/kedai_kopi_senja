@@ -7,20 +7,21 @@ use Illuminate\Support\ServiceProvider;
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Register any application services.
+     * Tempat mendaftarkan service khusus aplikasi kalau nanti dibutuhkan.
      */
     public function register(): void
     {
-        // Belum ada binding service khusus; dependency saat ini memakai mekanisme default Laravel.
+        // Sementara ini belum ada service khusus yang perlu didaftarkan.
+        // Laravel masih pakai mekanisme bawaan untuk dependency-nya.
         //
     }
 
     /**
-     * Bootstrap any application services.
+     * Tempat menjalankan pengaturan awal saat aplikasi dinyalakan.
      */
     public function boot(): void
     {
-        // Belum ada proses bootstrap tambahan untuk aplikasi.
+        // Sementara ini belum ada pengaturan bootstrap tambahan.
         //
     }
 }

@@ -33,14 +33,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Ambil host dan path aplikasi dari URL dasar agar navigasi WebView bisa dibatasi.
+        // Ambil host dan jalur aplikasi dari URL dasar supaya WebView cuma boleh jalan di situs yang ditentukan.
         Uri appBase = Uri.parse(getString(R.string.base_url));
         appHost = appBase.getHost();
         appPath = appBase.getPath() == null ? "" : appBase.getPath();
         while (appPath.endsWith("/") && !appPath.isEmpty()) {
             appPath = appPath.substring(0, appPath.length() - 1);
         }
-        // Samakan warna bilah sistem dengan tema kedai.
+        // Samain warna bilah atas dan bawah HP dengan warna tema kedai.
         getWindow().setStatusBarColor(Color.rgb(69, 26, 3));
         getWindow().setNavigationBarColor(Color.rgb(69, 26, 3));
 
@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
-        // JavaScript dan DOM storage dibutuhkan fitur website; akses file dan konten lokal ditutup.
+        // JavaScript dan DOM storage dipakai fitur website, tapi akses file dan konten lokal tetap ditutup.
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
@@ -68,7 +68,7 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new android.webkit.WebChromeClient() {
             @Override
             public void onProgressChanged(WebView view, int progress) {
-                // Tampilkan indikator saat halaman belum selesai dimuat.
+                // Munculin garis progres waktu halaman masih dibuka.
                 progressBar.setProgress(progress);
                 progressBar.setVisibility(progress < 100 ? View.VISIBLE : View.GONE);
             }
@@ -116,7 +116,7 @@ public class MainActivity extends Activity {
         ));
 
         setContentView(container);
-        // Pulihkan halaman saat rotasi; pada awal aplikasi buka form login pelanggan.
+        // Saat HP diputar, halaman WebView tetap dipulihkan. Pertama kali dibuka, langsung tampilkan login pelanggan.
         if (savedInstanceState == null) {
             webView.loadUrl(getCustomerLoginUrl());
         } else {
@@ -126,7 +126,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
-        // Simpan riwayat WebView agar navigasi tidak hilang saat Activity dibuat ulang.
+        // Simpan riwayat WebView supaya tombol kembali dan halaman sebelumnya nggak hilang.
         webView.saveState(outState);
         super.onSaveInstanceState(outState);
     }
@@ -143,13 +143,14 @@ public class MainActivity extends Activity {
     }
 
     private boolean isTrustedPage(Uri uri) {
-        // HTTP hanya diizinkan untuk localhost saat debug; aplikasi rilis tetap mewajibkan HTTPS.
-        boolean isLocalDebugHttp = "http".equalsIgnoreCase(uri.getScheme())
-                && "127.0.0.1".equalsIgnoreCase(uri.getHost())
+        // HTTP cuma boleh buat host yang sudah ditulis di konfigurasi build debug.
+        boolean isConfiguredDebugHttp = "http".equalsIgnoreCase(uri.getScheme())
+                && appHost != null
+                && appHost.equalsIgnoreCase(uri.getHost())
                 && uri.getPort() == 8000
                 && (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         String path = uri.getPath();
-        return ("https".equalsIgnoreCase(uri.getScheme()) || isLocalDebugHttp)
+        return ("https".equalsIgnoreCase(uri.getScheme()) || isConfiguredDebugHttp)
                 && appHost != null
                 && appHost.equalsIgnoreCase(uri.getHost())
                 && (appPath.isEmpty()
@@ -169,7 +170,7 @@ public class MainActivity extends Activity {
     private final class CustomerWebViewClient extends WebViewClient {
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-            // Menolak navigasi ke host atau jalur di luar website pelanggan.
+            // Tolak navigasi ke situs atau jalur yang bukan milik website pelanggan.
             return !isTrustedPage(request.getUrl());
         }
 

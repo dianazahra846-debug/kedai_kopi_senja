@@ -15,7 +15,7 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    // Menampilkan form masuk khusus staf agar akun pelanggan tidak dipakai di area internal.
+    // Nampilin form masuk staf, biar akun pelanggan nggak kepakai buat masuk ke area staf.
     public function showLoginStaf()
     {
         return view('auth.login-staf');
@@ -23,23 +23,23 @@ class AuthController extends Controller
 
     public function loginStaf(Request $request)
     {
-        // Validasi kredensial, lalu batasi pencarian ke peran Kasir dan Manajer.
+        // Cek dulu datanya, terus cari cuma akun yang rolenya Kasir atau Manajer.
         $credentials = $request->validate([
             'username' => 'required|string',
             'password' => 'required|string',
         ]);
 
-        // Pastikan hanya Kasir atau Manajer yang bisa login di form staf
+        // Di form ini yang boleh masuk cuma Kasir atau Manajer.
         $user = User::where('username', $credentials['username'])
             ->whereIn('role', ['Kasir', 'Manajer'])
             ->first();
 
         if ($user && Hash::check($credentials['password'], $user->password)) {
-            // Regenerasi sesi setelah login melindungi sesi dari session fixation.
+            // Sesi dibikin baru setelah login supaya lebih aman dari pencurian sesi.
             Auth::login($user);
             $request->session()->regenerate();
 
-            // Buka halaman awal berdasarkan peran pengguna yang berhasil masuk.
+            // Sesudah login, arahkan ke halaman awal sesuai peran pengguna.
             return $user->role === 'Manajer'
                 ? redirect()->route('manajer.bahan.index')
                 : redirect()->route('kasir.pesanan.create');
@@ -48,7 +48,7 @@ class AuthController extends Controller
         return back()->withErrors(['username' => 'Username atau password salah'])->onlyInput('username');
     }
 
-    // Menampilkan form masuk pelanggan, yang juga menjadi pintu masuk aplikasi Android.
+    // Nampilin form masuk pelanggan yang dipakai juga sebagai halaman awal di APK.
     public function showLoginPelanggan()
     {
         return view('auth.login-pelanggan');
@@ -56,7 +56,7 @@ class AuthController extends Controller
 
     public function loginPelanggan(Request $request)
     {
-        // Nomor HP harus berupa 10-15 digit; hanya akun pelanggan yang dapat masuk di form ini.
+        // Nomor HP harus 10-15 digit; yang boleh masuk di form ini cuma akun pelanggan.
         $credentials = $request->validate([
             'no_hp' => ['required', 'string', 'regex:/\A[0-9]{10,15}\z/'],
             'password' => 'required|string',
@@ -73,7 +73,7 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             if ($user->wajib_ganti_password) {
-                // Akun hasil reset harus mengganti kata sandi sebelum mengakses menu.
+                // Akun yang baru di-reset wajib ganti password sebelum boleh buka menu.
                 return redirect()->route('pelanggan.ganti-password');
             }
 
@@ -90,7 +90,7 @@ class AuthController extends Controller
 
     public function registerPelanggan(Request $request): RedirectResponse
     {
-        // Validasi data baru dan simpan kata sandi dalam bentuk hash, bukan teks asli.
+        // Cek data pendaftarannya, lalu simpan password dalam bentuk hash supaya nggak tersimpan sebagai teks biasa.
         $validated = $request->validate([
             'nama' => 'required|string|max:100',
             'no_hp' => ['required', 'string', 'regex:/\A[0-9]{10,15}\z/', 'unique:users,no_hp'],
@@ -273,7 +273,7 @@ class AuthController extends Controller
             ->with('status', 'Email berhasil diverifikasi.');
     }
 
-    // Mengganti kata sandi akun aktif setelah memeriksa kata sandi lama.
+    // Ganti password akun yang sedang login setelah password lama dicek dulu.
     public function updatePassword(Request $request)
     {
         $request->validate([
@@ -286,7 +286,7 @@ class AuthController extends Controller
 
         $user = Auth::user();
 
-        // Tanpa kecocokan kata sandi lama, perubahan tidak diteruskan.
+        // Kalau password lama nggak cocok, perubahan nggak dilanjutkan.
         if (! Hash::check($request->password_lama, $user->password)) {
             return back()->withErrors(['password_lama' => 'Password lama salah']);
         }
@@ -305,7 +305,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        // Simpan peran hanya untuk menentukan halaman masuk tujuan setelah sesi dihapus.
+        // Simpan peran dulu buat tahu mau diarahkan ke halaman login yang mana setelah logout.
         $role = Auth::user()->role ?? 'Pelanggan';
         Auth::logout();
         $request->session()->invalidate();

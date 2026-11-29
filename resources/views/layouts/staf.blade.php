@@ -13,7 +13,7 @@
     {{-- Layout bersama untuk area internal; isi halaman spesifik disisipkan melalui @yield. --}}
     <div class="min-h-screen flex flex-col">
 
-        <!-- Header -->
+        <!-- Bagian atas -->
         <header class="bg-amber-950 text-white px-6 py-4 flex justify-between items-center">
             <div class="flex items-center gap-3">
                 <img src="{{ asset('images/kedai-kopi-senja.png') }}" alt=""

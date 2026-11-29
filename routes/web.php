@@ -13,20 +13,20 @@ use App\Http\Controllers\Manajer\StokMasukController;
 use App\Http\Controllers\Pelanggan\PesananPelangganController;
 use Illuminate\Support\Facades\Route;
 
-// Arahkan alamat akar website ke form masuk staf.
+// Kalau buka alamat utama, langsung arahkan ke halaman masuk staf.
 Route::get('/', fn () => redirect()->route('login'));
 
 // Rute masuk/daftar hanya tersedia bagi pengguna yang belum memiliki sesi login.
 Route::middleware('guest')->group(function () {
 
-    // Login Staf
+    // Masuk buat staf
     Route::get('/login', [AuthController::class, 'showLoginStaf'])
         ->name('login');
 
     Route::post('/login', [AuthController::class, 'loginStaf'])
         ->name('login.post');
 
-    // Login dan Register Pelanggan (untuk integrasi APK)
+    // Masuk dan daftar pelanggan, khusus buat dipakai website sama APK
     Route::get('/pelanggan/login', [AuthController::class, 'showLoginPelanggan'])
         ->name('pelanggan.login');
 
@@ -54,7 +54,7 @@ Route::middleware('guest')->group(function () {
         ->name('password.update');
 });
 
-// Tautan bertanda tangan memverifikasi kepemilikan email tanpa memaksa sesi WebView yang sama.
+// Link verifikasi email boleh dibuka lewat browser lain, jadi sesi WebView nggak harus sama.
 Route::get('/pelanggan/email/verifikasi/{id}/{hash}', [AuthController::class, 'verifyCustomerEmail'])
     ->middleware(['signed', 'throttle:6,1'])
     ->name('verification.verify');
@@ -64,7 +64,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// Pengguna internal yang sudah login dapat membuka form dan mengirim perubahan kata sandi.
+// Staf yang sudah login bisa buka form ganti password dan ngirim perubahannya.
 Route::middleware(['auth', 'role:Kasir,Manajer'])->group(function () {
     Route::view('/akun/password', 'akun.ganti-password')
         ->name('akun.password');
@@ -73,7 +73,7 @@ Route::middleware(['auth', 'role:Kasir,Manajer'])->group(function () {
         ->name('akun.password.update');
 });
 
-// Seluruh rute berikut dibatasi untuk Manajer dan memakai awalan URL/nama manajer.
+// Semua rute di bawah ini cuma buat Manajer dan pakai awalan/ nama manajer.
 Route::middleware(['auth', 'role:Manajer'])
     ->prefix('manajer')
     ->name('manajer.')
@@ -83,7 +83,7 @@ Route::middleware(['auth', 'role:Manajer'])
         Route::get('/import-csv', [CsvImportController::class, 'index'])->name('import-csv.index');
         Route::post('/import-csv', [CsvImportController::class, 'store'])->name('import-csv.store');
 
-        // Bahan dan Supplier
+        // Bahan sama supplier
         Route::get('/bahan', [BahanController::class, 'index'])->name('bahan.index');
         Route::post('/bahan', [BahanController::class, 'store'])->name('bahan.store');
         Route::put('/bahan/{id}', [BahanController::class, 'update'])->name('bahan.update');
@@ -92,7 +92,7 @@ Route::middleware(['auth', 'role:Manajer'])
         Route::get('/harga-bahan', [BahanController::class, 'hargaSupplier'])->name('harga-bahan');
         Route::post('/harga-bahan/sinkron', [BahanController::class, 'sinkronHarga'])->name('harga-bahan.sinkron');
 
-        // Menu
+        // Daftar menu
         Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
         Route::post('/menu', [MenuController::class, 'store'])->name('menu.store');
         Route::put('/menu/{id}', [MenuController::class, 'update'])->name('menu.update');
@@ -104,7 +104,7 @@ Route::middleware(['auth', 'role:Manajer'])
         Route::put('/resep/{id}', [ResepController::class, 'update'])->name('resep.update');
         Route::delete('/resep/{id}', [ResepController::class, 'destroy'])->name('resep.destroy');
 
-        // Stok Masuk
+        // Tambah stok
         Route::get('/stok-masuk', [StokMasukController::class, 'index'])->name('stok-masuk.index');
         Route::post('/stok-masuk', [StokMasukController::class, 'store'])->name('stok-masuk.store');
         Route::post('/stok-masuk/penyesuaian', [StokMasukController::class, 'storePenyesuaian'])
@@ -117,7 +117,7 @@ Route::middleware(['auth', 'role:Manajer'])
         Route::get('/laporan/margin', [LaporanController::class, 'margin'])->name('laporan.margin');
     });
 
-// Seluruh rute berikut hanya untuk Kasir, termasuk pembuatan dan pengelolaan pesanan.
+// Semua rute di bawah ini khusus buat Kasir, mulai dari buat pesanan sampai ubah statusnya.
 Route::middleware(['auth', 'role:Kasir'])
     ->prefix('kasir')
     ->name('kasir.')
@@ -135,7 +135,7 @@ Route::middleware(['auth', 'role:Kasir'])
 
         Route::get('/menu', [PesananKasirController::class, 'daftarMenu'])->name('menu.index');
 
-        // Reset Password Pelanggan
+        // Reset password pelanggan
         Route::get('/reset-password', [ResetPasswordController::class, 'index'])->name('reset-password');
         Route::put('/reset-password/{id}/email', [ResetPasswordController::class, 'updateEmail'])
             ->name('reset-password.email');
@@ -143,7 +143,7 @@ Route::middleware(['auth', 'role:Kasir'])
     });
 
 // Area web pelanggan juga menjadi tujuan WebView pada aplikasi Android.
-// Middleware memastikan akun sudah login dan kewajiban ganti kata sandi telah dipenuhi.
+// Middleware ngecek akun sudah login dan kewajiban ganti password sudah kelar.
 Route::middleware(['auth', 'role:Pelanggan', 'wajib.ganti.password'])
     ->prefix('pelanggan')
     ->name('pelanggan.')

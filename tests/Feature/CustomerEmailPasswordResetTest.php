@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
@@ -71,6 +72,31 @@ class CustomerEmailPasswordResetTest extends TestCase
             ->assertSessionHas('status', 'Email berhasil diverifikasi.');
 
         $this->assertNotNull($customer->fresh()->email_verified_at);
+    }
+
+    public function test_customer_email_is_saved_and_verification_notification_is_sent_with_smtp_mailer(): void
+    {
+        Notification::fake();
+        Config::set('mail.default', 'smtp');
+        $customer = $this->makeCustomer('08123456789');
+
+        $this->actingAs($customer)
+            ->from(route('pelanggan.akun'))
+            ->put(route('pelanggan.akun.email'), [
+                'email' => 'pelanggan@example.test',
+            ])
+            ->assertRedirect(route('pelanggan.akun'))
+            ->assertSessionHas(
+                'success',
+                'Tautan verifikasi email dikirim. Verifikasi diperlukan untuk reset password.',
+            );
+
+        $this->assertDatabaseHas('users', [
+            'id_user' => $customer->id_user,
+            'email' => 'pelanggan@example.test',
+            'email_verified_at' => null,
+        ]);
+        Notification::assertSentTo($customer, VerifyEmail::class);
     }
 
     public function test_cashier_can_add_a_customer_email_without_enabling_reset_before_verification(): void

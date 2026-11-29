@@ -1,9 +1,9 @@
 plugins {
-    // Mengaktifkan konfigurasi build untuk modul Android.
+    // Menyalakan pengaturan build untuk modul Android.
     id 'com.android.application'
 }
 
-// Namespace, versi SDK, serta identitas versi APK yang dibangun.
+// Namespace, versi SDK, dan nomor versi APK yang dibuat.
 android {
     namespace 'id.kedaikopisenja.app'
     compileSdk 34

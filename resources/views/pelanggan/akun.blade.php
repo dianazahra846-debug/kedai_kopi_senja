@@ -17,7 +17,10 @@
     </section>
     <section class="card">
         <h2>Email untuk pemulihan password</h2>
-        <p class="muted">Email boleh dikosongkan. Tautan verifikasi dikirim sebelum email dapat dipakai untuk reset password.</p>
+        <p class="muted">
+            Email boleh dikosongkan.
+            Tautan verifikasi dikirim sebelum email dapat dipakai untuk reset password.
+        </p>
         <form action="{{ route('pelanggan.akun.email') }}" method="POST" class="grid">
             @csrf
             @method('PUT')
