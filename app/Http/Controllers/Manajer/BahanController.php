@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Validator;
 
 class BahanController extends Controller
 {
@@ -128,14 +129,16 @@ class BahanController extends Controller
     {
         // Baca alamat API dan kunci dari konfigurasi; kegagalan tidak menghapus harga lokal.
         $url = config('services.supplier.url');
-        if (! $url) {
-            return $this->supplierFallback('URL Supplier belum dikonfigurasi.');
+        $key = config('services.supplier.key');
+        if (! is_string($url) || trim($url) === '' || ! is_string($key) || trim($key) === '') {
+            return $this->supplierFallback('URL atau API key Supplier belum dikonfigurasi.');
         }
 
         try {
-            $response = Http::timeout(5)
-                ->withHeaders(['X-API-KEY' => config('services.supplier.key')])
-                ->get($url);
+            $response = Http::connectTimeout(3)
+                ->timeout(5)
+                ->withHeaders(['X-API-Key' => $key])
+                ->get(rtrim($url, '/').'/harga-bahan');
         } catch (ConnectionException) {
             return $this->supplierFallback('Layanan Supplier tidak dapat dihubungi.');
         }
@@ -144,53 +147,56 @@ class BahanController extends Controller
             return $this->supplierFallback('Supplier merespons dengan HTTP '.$response->status().'.');
         }
 
-        $dataHarga = $response->json('data');
-        if (! is_array($dataHarga) || $dataHarga === []) {
-            return back()->withErrors(['supplier' => 'Respons Supplier tidak berisi daftar harga yang valid.']);
+        $payload = $response->json();
+        $validator = Validator::make(is_array($payload) ? $payload : [], [
+            'diperbarui' => ['required', 'date_format:Y-m-d'],
+            'data' => ['required', 'array', 'min:1'],
+            'data.*.kode' => ['required', 'string', 'max:20'],
+            'data.*.nama' => ['required', 'string', 'max:255'],
+            'data.*.satuan_dasar' => ['required', 'in:g,ml,pcs'],
+            'data.*.harga_per_satuan' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
+        ]);
+        if ($validator->fails()) {
+            return $this->supplierFallback('Respons Supplier tidak valid.');
         }
 
+        $dataSupplier = $validator->validated();
         $hargaBahan = [];
-        // Cocokkan nama dari API dengan katalog lokal dan tolak respons yang tidak valid.
-        foreach ($dataHarga as $item) {
-            if (! is_array($item)
-                || ! isset($item['nama_bahan'], $item['harga_per_satuan'])
-                || ! is_numeric($item['harga_per_satuan'])
-                || (float) $item['harga_per_satuan'] < 0) {
-                return back()->withErrors(['supplier' => 'Data harga dari Supplier tidak lengkap atau tidak valid.']);
-            }
+        // Kode adalah identitas utama; pencocokan nama mempertahankan dukungan katalog lama.
+        foreach ($dataSupplier['data'] as $item) {
+            $bahan = Bahan::where('kode_bahan', $item['kode'])->first()
+                ?? Bahan::whereRaw('LOWER(TRIM(nama_bahan)) = ?', [
+                    mb_strtolower(trim($item['nama'])),
+                ])->first();
 
-            $bahan = Bahan::whereRaw('LOWER(TRIM(nama_bahan)) = ?', [
-                mb_strtolower(trim((string) $item['nama_bahan'])),
-            ])->first();
-
-            if ($bahan) {
+            if ($bahan && $bahan->satuan_dasar === $item['satuan_dasar']) {
                 $hargaBahan[$bahan->id_bahan] = (float) $item['harga_per_satuan'];
             }
         }
 
         if ($hargaBahan === []) {
-            return back()->withErrors(['supplier' => 'Tidak ada nama bahan Supplier yang cocok dengan katalog.']);
+            return $this->supplierFallback('Tidak ada harga Supplier yang cocok dengan katalog lokal.');
         }
 
-        $waktuSekarang = now();
-        DB::transaction(function () use ($hargaBahan, $waktuSekarang): void {
+        $tanggalPembaruan = Carbon::createFromFormat('!Y-m-d', $dataSupplier['diperbarui']);
+        DB::transaction(function () use ($hargaBahan, $tanggalPembaruan): void {
             foreach ($hargaBahan as $idBahan => $harga) {
                 Bahan::where('id_bahan', $idBahan)->update([
                     'harga_per_satuan' => $harga,
-                    'harga_diperbarui_pada' => $waktuSekarang,
+                    'harga_diperbarui_pada' => $tanggalPembaruan,
                 ]);
             }
         });
 
-        return back()->with('success', 'Harga Supplier berhasil diperbarui pada '.$waktuSekarang->format('d M Y, H:i').'.');
+        return back()->with('success', 'Harga Supplier berhasil diperbarui pada '.$tanggalPembaruan->format('d M Y').'.');
     }
 
     // Menjelaskan kegagalan supplier sambil mempertahankan harga terakhir yang tersimpan.
-    private function supplierFallback(string $reason)
+    private function supplierFallback(string $reason): RedirectResponse
     {
         $terakhir = Bahan::max('harga_diperbarui_pada');
         $infoWaktu = $terakhir
-            ? Carbon::parse($terakhir)->format('d M Y, H:i')
+            ? Carbon::parse($terakhir)->format('d M Y')
             : 'belum pernah diperbarui';
 
         return back()->with(

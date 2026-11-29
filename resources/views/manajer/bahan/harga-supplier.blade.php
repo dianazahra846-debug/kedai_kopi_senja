@@ -8,7 +8,7 @@
         <h2 class="text-2xl font-bold text-stone-800">Harga Bahan Supplier</h2>
         <p class="mt-1 text-stone-500">Jika supplier tidak tersedia, sistem tetap memakai harga terakhir yang tersimpan.</p>
         <p class="mt-1 text-xs text-stone-500">
-            Pembaruan terakhir: {{ $terakhirUpdate ? \Carbon\Carbon::parse($terakhirUpdate)->format('d/m/Y H:i') : 'belum pernah diperbarui' }}.
+            Pembaruan terakhir: {{ $terakhirUpdate ? \Carbon\Carbon::parse($terakhirUpdate)->format('d/m/Y') : 'belum pernah diperbarui' }}.
         </p>
     </div>
     <form action="{{ route('manajer.harga-bahan.sinkron') }}" method="POST" class="mb-6">
@@ -25,7 +25,7 @@
                         <tr>
                             <td class="p-4 font-semibold">{{ $bahan->nama_bahan }}</td>
                             <td class="p-4">Rp {{ number_format((float) $bahan->harga_per_satuan, 2, ',', '.') }} / {{ $bahan->satuan_dasar }}</td>
-                            <td class="p-4">{{ $bahan->harga_diperbarui_pada?->format('d/m/Y H:i') ?? 'Belum tersedia' }}</td>
+                            <td class="p-4">{{ $bahan->harga_diperbarui_pada?->format('d/m/Y') ?? 'Belum tersedia' }}</td>
                         </tr>
                     @endforeach
                 </tbody>

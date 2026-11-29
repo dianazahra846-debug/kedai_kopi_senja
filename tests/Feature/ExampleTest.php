@@ -365,19 +365,117 @@ class ExampleTest extends TestCase
             'harga_diperbarui_pada' => $updatedAt,
         ]);
         config([
-            'services.supplier.url' => 'https://supplier.test/prices',
+            'services.supplier.url' => 'https://supplier.test/kafe',
             'services.supplier.key' => 'supplier-secret',
         ]);
-        Http::fake(['https://supplier.test/prices' => Http::response([], 503)]);
+        Http::preventStrayRequests();
+        Http::fake(['https://supplier.test/kafe/harga-bahan' => Http::response([], 503)]);
 
         $this->actingAs($manager)
             ->post(route('manajer.harga-bahan.sinkron'))
             ->assertRedirect()
             ->assertSessionHas('warning');
 
-        $this->assertStringContainsString($updatedAt->format('d M Y, H:i'), session('warning'));
+        $this->assertStringContainsString($updatedAt->format('d M Y'), session('warning'));
         $this->assertSame(25.0, (float) $bahan->fresh()->harga_per_satuan);
         $this->assertEquals($updatedAt, $bahan->fresh()->harga_diperbarui_pada);
+    }
+
+    public function test_supplier_unauthorized_response_keeps_the_last_saved_price(): void
+    {
+        $manager = User::create([
+            'nama' => 'Manajer Supplier 401',
+            'username' => 'manajer-supplier-401',
+            'password' => 'password123',
+            'role' => 'Manajer',
+        ]);
+        $updatedAt = now()->subDay()->startOfSecond();
+        $bahan = Bahan::create([
+            'nama_bahan' => 'Susu Supplier',
+            'satuan_dasar' => 'ml',
+            'stok' => 100,
+            'batas_minimum' => 10,
+            'harga_per_satuan' => 18.54,
+            'harga_diperbarui_pada' => $updatedAt,
+        ]);
+        config([
+            'services.supplier.url' => 'https://supplier.test/kafe',
+            'services.supplier.key' => 'supplier-secret',
+        ]);
+        Http::preventStrayRequests();
+        Http::fake(['https://supplier.test/kafe/harga-bahan' => Http::response(['error' => 'API key tidak valid'], 401)]);
+
+        $this->actingAs($manager)
+            ->post(route('manajer.harga-bahan.sinkron'))
+            ->assertRedirect()
+            ->assertSessionHas('warning');
+
+        $this->assertSame(18.54, (float) $bahan->fresh()->harga_per_satuan);
+        $this->assertEquals($updatedAt, $bahan->fresh()->harga_diperbarui_pada);
+    }
+
+    public function test_invalid_supplier_payload_keeps_the_last_saved_price(): void
+    {
+        $manager = User::create([
+            'nama' => 'Manajer Supplier Invalid',
+            'username' => 'manajer-supplier-invalid',
+            'password' => 'password123',
+            'role' => 'Manajer',
+        ]);
+        $updatedAt = now()->subDay()->startOfSecond();
+        $bahan = Bahan::create([
+            'nama_bahan' => 'Teh Supplier',
+            'satuan_dasar' => 'g',
+            'stok' => 100,
+            'batas_minimum' => 10,
+            'harga_per_satuan' => 42,
+            'harga_diperbarui_pada' => $updatedAt,
+        ]);
+        config([
+            'services.supplier.url' => 'https://supplier.test/kafe',
+            'services.supplier.key' => 'supplier-secret',
+        ]);
+        Http::preventStrayRequests();
+        Http::fake(['https://supplier.test/kafe/harga-bahan' => Http::response(['data' => []])]);
+
+        $this->actingAs($manager)
+            ->post(route('manajer.harga-bahan.sinkron'))
+            ->assertRedirect()
+            ->assertSessionHas('warning');
+
+        $this->assertSame(42.0, (float) $bahan->fresh()->harga_per_satuan);
+        $this->assertEquals($updatedAt, $bahan->fresh()->harga_diperbarui_pada);
+    }
+
+    public function test_supplier_connection_failure_keeps_the_last_saved_price(): void
+    {
+        $manager = User::create([
+            'nama' => 'Manajer Supplier Timeout',
+            'username' => 'manajer-supplier-timeout',
+            'password' => 'password123',
+            'role' => 'Manajer',
+        ]);
+        $bahan = Bahan::create([
+            'nama_bahan' => 'Kakao Supplier',
+            'satuan_dasar' => 'g',
+            'stok' => 100,
+            'batas_minimum' => 10,
+            'harga_per_satuan' => 75,
+            'harga_diperbarui_pada' => now()->subDay(),
+        ]);
+        config([
+            'services.supplier.url' => 'https://supplier.test/kafe',
+            'services.supplier.key' => 'supplier-secret',
+        ]);
+        Http::preventStrayRequests();
+        Http::fake(['https://supplier.test/kafe/harga-bahan' => Http::failedConnection()]);
+
+        $this->actingAs($manager)
+            ->post(route('manajer.harga-bahan.sinkron'))
+            ->assertRedirect()
+            ->assertSessionHas('warning');
+
+        $this->assertSame(75.0, (float) $bahan->fresh()->harga_per_satuan);
     }
 
     // Permintaan supplier memakai API key dan menyimpan harga bahan yang cocok.
@@ -390,6 +488,7 @@ class ExampleTest extends TestCase
             'role' => 'Manajer',
         ]);
         $bahan = Bahan::create([
+            'kode_bahan' => 'BHN-001',
             'nama_bahan' => 'Kopi Supplier',
             'satuan_dasar' => 'g',
             'stok' => 100,
@@ -397,14 +496,26 @@ class ExampleTest extends TestCase
             'harga_per_satuan' => 180,
         ]);
         config([
-            'services.supplier.url' => 'https://supplier.test/prices',
+            'services.supplier.url' => 'https://supplier.test/kafe',
             'services.supplier.key' => 'supplier-secret',
         ]);
+        Http::preventStrayRequests();
         Http::fake([
-            'https://supplier.test/prices' => Http::response([
+            'https://supplier.test/kafe/harga-bahan' => Http::response([
+                'diperbarui' => '2026-11-01',
                 'data' => [
-                    ['nama_bahan' => '  KOPI SUPPLIER ', 'harga_per_satuan' => 225],
-                    ['nama_bahan' => 'Bahan tidak dikenal', 'harga_per_satuan' => 1],
+                    [
+                        'kode' => 'BHN-001',
+                        'nama' => 'Kopi Supplier',
+                        'satuan_dasar' => 'g',
+                        'harga_per_satuan' => 225,
+                    ],
+                    [
+                        'kode' => 'BHN-999',
+                        'nama' => 'Bahan tidak dikenal',
+                        'satuan_dasar' => 'g',
+                        'harga_per_satuan' => 1,
+                    ],
                 ],
             ]),
         ]);
@@ -414,16 +525,14 @@ class ExampleTest extends TestCase
             ->assertRedirect()
             ->assertSessionHas('success');
 
-        Http::assertSent(fn (ClientRequest $request): bool => $request->hasHeader(
-            'X-API-KEY',
-            'supplier-secret'
-        ));
+        Http::assertSent(fn (ClientRequest $request): bool => $request->url() === 'https://supplier.test/kafe/harga-bahan'
+            && $request->hasHeader('X-API-Key', 'supplier-secret'));
         $this->assertSame(225.0, (float) $bahan->fresh()->harga_per_satuan);
-        $this->assertNotNull($bahan->fresh()->harga_diperbarui_pada);
+        $this->assertSame('2026-11-01', $bahan->fresh()->harga_diperbarui_pada->toDateString());
         $this->get(route('manajer.harga-bahan'))
             ->assertOk()
             ->assertSee('Kopi Supplier')
-            ->assertSee($bahan->fresh()->harga_diperbarui_pada->format('d/m/Y H:i'));
+            ->assertSee('01/11/2026');
     }
 
     // Kasir dapat membuka fitur pencarian akun pelanggan untuk proses reset sandi.
